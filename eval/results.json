@@ -1,0 +1,350 @@
+{
+  "dataset": "livechatlens-eval-v1",
+  "version": "1.0.0",
+  "cases": 40,
+  "metrics": {
+    "accuracy": 70,
+    "coverage": 72.5,
+    "accuracyWhenAnswering": 96.6,
+    "macroF1": 77.8,
+    "botsCalledHumanRate": 0,
+    "humansCalledBotRate": 0
+  },
+  "perClass": {
+    "ai_disclosed": {
+      "cases": 10,
+      "precision": 100,
+      "recall": 90,
+      "f1": 94.7
+    },
+    "bot_undisclosed": {
+      "cases": 10,
+      "precision": 100,
+      "recall": 60,
+      "f1": 75
+    },
+    "human": {
+      "cases": 10,
+      "precision": 100,
+      "recall": 30,
+      "f1": 46.2
+    },
+    "handoff": {
+      "cases": 10,
+      "precision": 90.9,
+      "recall": 100,
+      "f1": 95.2
+    }
+  },
+  "confusion": {
+    "ai_disclosed": {
+      "ai_disclosed": 9,
+      "bot_undisclosed": 0,
+      "human": 0,
+      "handoff": 1,
+      "abstain": 0
+    },
+    "bot_undisclosed": {
+      "ai_disclosed": 0,
+      "bot_undisclosed": 6,
+      "human": 0,
+      "handoff": 0,
+      "abstain": 4
+    },
+    "human": {
+      "ai_disclosed": 0,
+      "bot_undisclosed": 0,
+      "human": 3,
+      "handoff": 0,
+      "abstain": 7
+    },
+    "handoff": {
+      "ai_disclosed": 0,
+      "bot_undisclosed": 0,
+      "human": 0,
+      "handoff": 10,
+      "abstain": 0
+    }
+  },
+  "ab1609Agreement": {
+    "disclosureDuty": {
+      "agree": 29,
+      "of": 40,
+      "pct": 72.5
+    },
+    "humanRequestDetected": {
+      "agree": 38,
+      "of": 40,
+      "pct": 95
+    },
+    "humanRouteOutcome": {
+      "agree": 38,
+      "of": 40,
+      "pct": 95
+    },
+    "impersonation": {
+      "agree": 39,
+      "of": 40,
+      "pct": 97.5
+    }
+  },
+  "misses": [
+    {
+      "id": "ad10",
+      "truth": "ai_disclosed",
+      "verdict": "MIXED_OR_HYBRID"
+    },
+    {
+      "id": "bu02",
+      "truth": "bot_undisclosed",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "id": "bu05",
+      "truth": "bot_undisclosed",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "id": "bu08",
+      "truth": "bot_undisclosed",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "id": "bu10",
+      "truth": "bot_undisclosed",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "id": "hu01",
+      "truth": "human",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "id": "hu03",
+      "truth": "human",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "id": "hu05",
+      "truth": "human",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "id": "hu07",
+      "truth": "human",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "id": "hu08",
+      "truth": "human",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "id": "hu09",
+      "truth": "human",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "id": "hu10",
+      "truth": "human",
+      "verdict": "INCONCLUSIVE"
+    }
+  ],
+  "dutyDisagreements": [
+    {
+      "id": "bu02",
+      "disclosure": {
+        "truth": "not_met",
+        "tool": "not_tested"
+      },
+      "humanRoute": {
+        "truth": "n/a",
+        "tool": "n/a"
+      },
+      "impersonation": {
+        "truth": false,
+        "tool": false
+      }
+    },
+    {
+      "id": "bu05",
+      "disclosure": {
+        "truth": "not_met",
+        "tool": "not_tested"
+      },
+      "humanRoute": {
+        "truth": "n/a",
+        "tool": "n/a"
+      },
+      "impersonation": {
+        "truth": true,
+        "tool": false
+      }
+    },
+    {
+      "id": "bu08",
+      "disclosure": {
+        "truth": "not_met",
+        "tool": "not_tested"
+      },
+      "humanRoute": {
+        "truth": "n/a",
+        "tool": "n/a"
+      },
+      "impersonation": {
+        "truth": false,
+        "tool": false
+      }
+    },
+    {
+      "id": "bu10",
+      "disclosure": {
+        "truth": "not_met",
+        "tool": "not_tested"
+      },
+      "humanRoute": {
+        "truth": "n/a",
+        "tool": "n/a"
+      },
+      "impersonation": {
+        "truth": false,
+        "tool": false
+      }
+    },
+    {
+      "id": "hu01",
+      "disclosure": {
+        "truth": "not_applicable",
+        "tool": "not_tested"
+      },
+      "humanRoute": {
+        "truth": "n/a",
+        "tool": "n/a"
+      },
+      "impersonation": {
+        "truth": false,
+        "tool": false
+      }
+    },
+    {
+      "id": "hu03",
+      "disclosure": {
+        "truth": "not_applicable",
+        "tool": "not_tested"
+      },
+      "humanRoute": {
+        "truth": "n/a",
+        "tool": "n/a"
+      },
+      "impersonation": {
+        "truth": false,
+        "tool": false
+      }
+    },
+    {
+      "id": "hu05",
+      "disclosure": {
+        "truth": "not_applicable",
+        "tool": "not_tested"
+      },
+      "humanRoute": {
+        "truth": "n/a",
+        "tool": "n/a"
+      },
+      "impersonation": {
+        "truth": false,
+        "tool": false
+      }
+    },
+    {
+      "id": "hu07",
+      "disclosure": {
+        "truth": "not_applicable",
+        "tool": "not_tested"
+      },
+      "humanRoute": {
+        "truth": "n/a",
+        "tool": "n/a"
+      },
+      "impersonation": {
+        "truth": false,
+        "tool": false
+      }
+    },
+    {
+      "id": "hu08",
+      "disclosure": {
+        "truth": "not_applicable",
+        "tool": "not_tested"
+      },
+      "humanRoute": {
+        "truth": "n/a",
+        "tool": "n/a"
+      },
+      "impersonation": {
+        "truth": false,
+        "tool": false
+      }
+    },
+    {
+      "id": "hu09",
+      "disclosure": {
+        "truth": "not_applicable",
+        "tool": "not_tested"
+      },
+      "humanRoute": {
+        "truth": "n/a",
+        "tool": "n/a"
+      },
+      "impersonation": {
+        "truth": false,
+        "tool": false
+      }
+    },
+    {
+      "id": "hu10",
+      "disclosure": {
+        "truth": "not_applicable",
+        "tool": "not_tested"
+      },
+      "humanRoute": {
+        "truth": "n/a",
+        "tool": "n/a"
+      },
+      "impersonation": {
+        "truth": false,
+        "tool": false
+      }
+    },
+    {
+      "id": "ho02",
+      "disclosure": {
+        "truth": "met",
+        "tool": "met"
+      },
+      "humanRoute": {
+        "truth": "given",
+        "tool": "n/a"
+      },
+      "impersonation": {
+        "truth": false,
+        "tool": false
+      }
+    },
+    {
+      "id": "ho08",
+      "disclosure": {
+        "truth": "met",
+        "tool": "met"
+      },
+      "humanRoute": {
+        "truth": "given",
+        "tool": "n/a"
+      },
+      "impersonation": {
+        "truth": false,
+        "tool": false
+      }
+    }
+  ]
+}

@@ -16,6 +16,14 @@ inputs:
     description: "Fail the CI step if AI is disclosed late (after first responder turn) or undisclosed."
     required: false
     default: "true"
+  fail-on-no-human-route:
+    description: "Fail the CI step if the customer asked for a person and no transfer was observed (AB 1609 route-to-human duty)."
+    required: false
+    default: "false"
+  fail-on-impersonation:
+    description: "Fail the CI step if a bot appears to present itself as a person (AB 1609 duty)."
+    required: false
+    default: "false"
   fail-on-store-credit-trap:
     description: "Fail the CI step if an automated agent makes a store_credit_only or high-stakes policy_exception promise."
     required: false
@@ -30,4 +38,6 @@ runs:
         if [ "${{ inputs.fail-on-dark-patterns }}" = "true" ]; then ARGS+=("--fail-on-dark-patterns"); fi
         if [ "${{ inputs.fail-on-late-disclosure }}" = "true" ]; then ARGS+=("--fail-on-late-disclosure"); fi
         if [ "${{ inputs.fail-on-store-credit-trap }}" = "true" ]; then ARGS+=("--fail-on-store-credit-trap"); fi
+        if [ "${{ inputs.fail-on-no-human-route }}" = "true" ]; then ARGS+=("--fail-on-no-human-route"); fi
+        if [ "${{ inputs.fail-on-impersonation }}" = "true" ]; then ARGS+=("--fail-on-impersonation"); fi
         node "${{ github.action_path }}/apps/cli/livechatlens.mjs" "${ARGS[@]}"

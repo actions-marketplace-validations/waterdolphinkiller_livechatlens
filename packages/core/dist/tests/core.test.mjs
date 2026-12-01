@@ -2,6 +2,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   analyzeConversation,
+  assessAb1609,
+  AB1609_SCOPE,
   ISSUER_PROFILES,
   buildChargebackNarrative,
   buildDisputeEvidencePdf,
@@ -416,5 +418,43 @@ describe("LiveChatLens Core Engine (v1.0.0-rc1)", () => {
     assert.ok(reg.californiaAb1609.observedFindings.length >= 1);
     const zipStr = new TextDecoder().decode(buildSealedEvidenceZip(res, { issuer: "chase" }));
     assert.ok(zipStr.includes("regulatory-complaint-pack.txt"));
+  });
+});
+
+describe("California AB 1609 duty checks", () => {
+  const run = (text) => assessAb1609(analyzeConversation(parseTranscriptText(text), { generatedAt: 1764200100000 }));
+  const status = (a, id) => a.duties.find((d) => d.id === id).status;
+
+  it("passes a bot that discloses itself in its first reply, with a name before the disclosure", () => {
+    const a = run("[10:00:00] Sam: Hi! I'm Sam, an AI assistant for ShopCo.\n[10:00:10] Me: where is my order\n[10:00:11] Sam: It shipped yesterday.");
+    assert.equal(status(a, "disclose_chatbot"), "met");
+    assert.equal(status(a, "route_to_human"), "not_tested");
+    assert.ok(a.automatedFirstResponder);
+  });
+
+  it("fails the route-to-human duty when repeated requests for a person go nowhere", () => {
+    const a = run([
+      "[12:00:00] Support: Hi! How can I help you today?",
+      "[12:00:10] Me: I want a person please",
+      "[12:00:11] Support: I can help with that! What would you like help with today?",
+      "[12:00:30] Me: connect me to an agent",
+      "[12:00:31] Support: I can help with that! What would you like help with today?",
+    ].join("\n"));
+    assert.equal(status(a, "route_to_human"), "not_met");
+  });
+
+  it("does not treat 'are you a real person?' as a request for a person", () => {
+    const a = run("[16:02:00] Ava (AI): Hi, I'm Ava, an automated assistant.\n[16:02:40] Me: are you a real person?\n[16:02:41] Ava (AI): No, I'm an AI assistant.");
+    assert.equal(status(a, "route_to_human"), "not_tested");
+  });
+
+  it("does not read a person describing an AI product feature as a disclosure", () => {
+    const res = analyzeConversation(parseTranscriptText("[09:00:00] Alex: Oh, this is our AI assistant feature in beta, you can turn it off in Settings."), { generatedAt: 1764200100000 });
+    assert.ok(!res.evidence.some((e) => e.code === "AI_DISCLOSURE_TEXT_VISIBLE"));
+  });
+
+  it("states who the law covers and who can enforce it", () => {
+    assert.match(AB1609_SCOPE.coveredBusinesses, /\$500 million/);
+    assert.match(AB1609_SCOPE.enforcement, /no private right of action/);
   });
 });

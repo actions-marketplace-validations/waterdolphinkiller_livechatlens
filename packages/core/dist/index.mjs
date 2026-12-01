@@ -13,6 +13,7 @@ export { analyzeConversation, formatSanitizedReceiptMarkdown } from "./fusion.mj
 export { ISSUER_PROFILES, buildChargebackNarrative, formatDisputeEvidenceHtml } from "./dispute.mjs";
 export { buildDisputeEvidencePdf } from "./pdf.mjs";
 export { buildRegulatoryComplaintPacket } from "./regulatory.mjs";
+export { assessAb1609, AB1609_SCOPE } from "./ab1609.mjs";
 export { buildRfc3161Request, inspectRfc3161Token, requestRfc3161Timestamp } from "./tsa.mjs";
 export { verifyEvidenceReceipt } from "./verifier.mjs";
 export { createZipBytes, buildSealedEvidenceZip } from "./zip.mjs";

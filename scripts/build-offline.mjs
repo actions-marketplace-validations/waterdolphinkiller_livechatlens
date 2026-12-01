@@ -120,6 +120,7 @@ const filesToCompile = [
   ["packages/core/src/dispute.ts", "packages/core/dist/dispute.mjs"],
   ["packages/core/src/pdf.ts", "packages/core/dist/pdf.mjs"],
   ["packages/core/src/regulatory.ts", "packages/core/dist/regulatory.mjs"],
+  ["packages/core/src/ab1609.ts", "packages/core/dist/ab1609.mjs"],
   ["packages/core/src/tsa.ts", "packages/core/dist/tsa.mjs"],
   ["packages/core/src/verifier.ts", "packages/core/dist/verifier.mjs"],
   ["packages/core/src/zip.ts", "packages/core/dist/zip.mjs"],

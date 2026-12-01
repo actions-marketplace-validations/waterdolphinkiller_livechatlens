@@ -1,0 +1,5 @@
+{
+  "note": "Floors for `npm run eval:check`. Raise them when a change improves the scorecard; never lower them to make CI pass.",
+  "min": { "accuracy": 70, "coverage": 72.5, "accuracyWhenAnswering": 96.6, "macroF1": 77.8 },
+  "max": { "botsCalledHumanRate": 0, "humansCalledBotRate": 0 }
+}

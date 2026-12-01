@@ -16,6 +16,30 @@ Inspect live customer-support chats for **AI disclosure timing** (CA SB 1001, CA
 4. **Tamper-Evident Sealed ZIP + Independent Verifier + Opt-In RFC 3161 TSA**: Auto-redacts US SSNs (hyphen/space/dot/zero-width/fullwidth), cards, bank accounts, phones, emails, OTPs, and auth URLs; seals every file with exact binary SHA-256 (`manifest.json`), optional hash-only RFC 3161 TSA timestamping (`timestamp.tsr`), and 1-byte tamper detection via `livechatlens verify`.
 5. **US Enterprise Platform Support & B2B GitHub Action**: Read-only Chrome MV3 extension with Open Shadow DOM traversal, structural heuristic DOM fallback (`adapter-heuristic-v1`), and drop-in **California AB 1609 CI Gate** (`action.yml`).
 
+## Accuracy
+
+Every release is scored on a public, labelled evaluation set (`eval/livechatlens-eval-v1.json`, 40 hand-written chats: disclosed AI, undisclosed bots, people, and bot-to-person handoffs). Full scorecard, confusion matrix and every miss: [docs/ACCURACY.md](docs/ACCURACY.md).
+
+| Metric | v1 set |
+|---|---|
+| Accuracy (INCONCLUSIVE counts as wrong) | 70% |
+| Accuracy when it gives an answer | 96.6% (coverage 72.5%) |
+| Bots called human / humans called bot | 0% / 0% |
+
+LiveChatLens abstains (INCONCLUSIVE) rather than guess, so most misses are abstentions on people and on undisclosed LLM bots that use a human name. Run `npm run eval` to reproduce, or `node scripts/eval-accuracy.mjs --data your-labelled-chats.json` to score your own transcripts. CI fails if a change lowers any score in `eval/baseline.json`.
+
+## California AB 1609: what the gate checks
+
+`livechatlens ab1609` reports three duties for one transcript: **disclose the chatbot**, **do not present the bot as a person**, and **route the customer to a person on request** (`met`, `not_met`, `not_tested` or `not_applicable`). Add `--fail-on-no-human-route` or `--fail-on-impersonation` to fail CI on them.
+
+Scope, as reported (check the chaptered text before relying on it):
+
+- It applies only to businesses with **more than $500 million in gross annual revenue** that sell to California consumers.
+- Only **public prosecutors** can enforce it. There is **no private right of action**, so a consumer cannot sue under it directly; the regulatory pack drafts a complaint to the California Attorney General instead.
+- Reported penalties are up to $5,000 for a first violation and $10,000 for each later one. The bill's hold-time and hospital provisions are not checked.
+
+One transcript cannot show whether a business is covered or whether the law was broken. This is not legal advice.
+
 ## Quick Start (Zero Runtime Dependencies)
 
 ```bash
@@ -36,7 +60,7 @@ node apps/cli/livechatlens.mjs transcript.txt --format zip --issuer amex --out s
 node apps/cli/livechatlens.mjs verify receipt.json
 
 # Run the California AB 1609 / US Chatbot Compliance CI Gate
-node apps/cli/livechatlens.mjs ab1609 transcript.txt --fail-on-dark-patterns --fail-on-late-disclosure
+node apps/cli/livechatlens.mjs ab1609 transcript.txt --fail-on-dark-patterns --fail-on-late-disclosure --fail-on-no-human-route
 ```
 
 ## Load the Chrome MV3 Extension

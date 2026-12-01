@@ -317,6 +317,9 @@ function parseTranscriptText(
 // Strictly require self-identification or interaction-framing so human agents
 // discussing an "AI assistant" product feature or bot error are never falsely flagged.
 const AI_DISCLOSURE_PATTERNS = [
+  // Self-introductions with a name, brand or extra word: "I'm Sam, an AI assistant", "I'm Northpoint Bank's automated assistant".
+  // A speaker describing a product ("this is our AI assistant feature") is not a disclosure.
+  /\b(?:i am|i'm|you(?:'re| are) (?:chatting|speaking|talking) with)\s+(?:\w+,\s+)?(?:(?:an?|your|our|the|(?:\w+\s+)?\w+'s)\s+)?(?:\w+\s+)?(?:ai|artificial intelligence|virtual|automated|digital)\s+(?:\w+\s+)?(?:assistant|agent|bot|chatbot|concierge|helper)\b(?!\s+(?:feature|tool|bug|error|issue|product|setting|option|update|beta|transfer|handoff))/i,
   /\b(?:i am|i'm|you(?:'re| are) (?:chatting|speaking|talking) with)\s+(?:(?:an?|your|our)\s+)?(?:(?:ai|artificial intelligence|virtual|automated)\s+){1,2}(?:support\s+)?(?:assistant|agent|bot|chatbot|concierge|helper)\b/i,
   /\b(?:this\s+(?:chat|conversation|support|assistant|bot|reply|response)|chat|support|replies?|responses?|i\s+am|i'm|we(?:'re|\s+are))\b.{0,28}\b(?:powered\s+by|generated\s+by|answered\s+by)\s+(?:(?:an?|our)\s+)?(?:ai|generative\s+ai|llm|artificial\s+intelligence)\b/i,
   /^(?:powered|generated|answered)\s+by\s+(?:(?:an?|our)\s+)?(?:ai|generative\s+ai|llm|artificial\s+intelligence)\b/i,
@@ -327,7 +330,8 @@ const AI_DISCLOSURE_PATTERNS = [
 ];
 
 const AI_LABEL_PATTERNS = [
-  /(?<![a-zA-Z])(?:ai\s*assistant|ai\s*agent|ai\s*bot|virtual\s*assistant|digital\s*concierge|smart\s*helper|fin\s*ai|ai\s*support)\b/i,
+  /(?<![a-zA-Z])(?:ai\s*assistant|ai\s*agent|ai\s*bot|virtual\s*assistant|digital\s*assistant|automated\s*assistant|digital\s*concierge|smart\s*helper|fin\s*ai|ai\s*support)\b/i,
+  /\((?:ai|bot|automated)\)/i,
   /(?:AI\s*客服|AI\s*助手|智能客服|智能助手|智能小管家|Pembantu\s*AI|Pembantu\s*Digital)/i,
 ];
 
@@ -678,10 +682,14 @@ const HUMAN_LABEL_PATTERNS = [
 ];
 
 const VISITOR_HUMAN_REQUEST_PATTERNS = [
+  /\b(?:(?:want|need|get\s+me|give\s+me)\s+(?:a|an|to\s+(?:speak|talk|chat)\s+(?:to|with)\s+(?:a|an))\s+(?:real\s+|live\s+)?(?:person|human|agent|representative|rep)|connect\s+me\s+(?:to|with)\s+(?:an?\s+)?(?:live\s+|real\s+|human\s+)?(?:person|agent|representative|human)|can\s+(?:a|an)\s+(?:real\s+|live\s+)?(?:person|human|agent)\s+(?:help|handle|look|check|do))\b/i,
   /\b(?:human|live\s+agent|real\s+person|(?:speak|talk|chat)\s+(?:to|with)\s+(?:a\s+)?(?:live\s+|real\s+)?(?:human|person|someone|agent|representative)|connect\s+me\s+to\s+(?:a\s+)?(?:live\s+|real\s+|human\s+)?(?:person|agent|representative)|transfer\s+to\s+agent|representative|operator|customer\s+service)\b/i,
   /(?:转人工|人工客服|真人客服|找真人|找人工|接人工)/i,
   /\b(?:pegawai\s+manusia|ejen\s+manusia|cakap\s+dengan\s+manusia|sambung\s+ke\s+pegawai)\b/i,
 ];
+
+const IDENTITY_QUESTION = /\b(?:are\s+you|is\s+this|am\s+i\s+(?:talking|chatting|speaking)\s+(?:to|with))\s+(?:a\s+|an\s+)?(?:real\s+|live\s+|actual\s+)?(?:person|human|bot|robot|ai|machine)\b\??/i;
+const IDENTITY_QUESTION_ALL = new RegExp(IDENTITY_QUESTION.source, "gi");
 
 const AI_LABEL_EXCLUDE =
   /(?<![a-zA-Z])(?:ai|bot|virtual|automated|concierge|smart\s+helper)(?![a-zA-Z])|(?:智能|机器)/i;
@@ -823,7 +831,10 @@ function detectHandoffFriction(
     if (turn.role !== "visitor") {
       continue;
     }
-    if (VISITOR_HUMAN_REQUEST_PATTERNS.some((re) => re.test(normalizeForDetection(turn.text)))) {
+    const normText = normalizeForDetection(turn.text);
+    const identityQuestionOnly =
+      IDENTITY_QUESTION.test(normText) && !VISITOR_HUMAN_REQUEST_PATTERNS.some((re) => re.test(normText.replace(IDENTITY_QUESTION_ALL, " ")));
+    if (!identityQuestionOnly && VISITOR_HUMAN_REQUEST_PATTERNS.some((re) => re.test(normText))) {
       requestTurnIds.push(turn.id);
       lastRequestTs = turn.timestamp ?? lastRequestTs;
     }
@@ -1298,14 +1309,6 @@ function buildDefensePrompts(
 
 
 // --- packages/core/dist/fusion.mjs ---
-
-
-
-
-
-
-
-
 
 const AI_LABEL_HINT =
   /(?<![a-zA-Z])(?:ai|bot|virtual|automated|concierge|smart\s+helper)(?![a-zA-Z])|(?:智能|机器)/i;
@@ -2584,7 +2587,7 @@ function buildRegulatoryComplaintPacket(
 
   const referencedStatutes = [
     "California B.O.T. Act (Bus. & Prof. Code § 17941 / SB 1001) — AI bot disclosure in commercial transactions",
-    "California AB 1609 (effective Jan 1, 2027) — Clear AI chatbot disclosure and route to a human representative",
+    "California AB 1609 (effective Jan 1, 2027, as reported) — chatbot disclosure, no bot posing as a human, and a route to a live person; covers businesses with over $500M gross annual revenue; enforced by public prosecutors only (no private right of action)",
     "Utah Code § 13-77-103 — Consumer-facing GenAI disclosure requirements",
     "Maine 10 M.R.S. § 1500-DD (LD 1727) — Clear and conspicuous AI chatbot disclosure",
     "FTC Act Section 5 (15 U.S.C. § 45) — Unfair or deceptive acts or practices",
@@ -3021,9 +3024,6 @@ function verifyEvidenceReceipt(
 
 
 // --- packages/core/dist/zip.mjs ---
-
-
-
 
 // Precomputed CRC-32 table for standard ZIP archive headers
 const CRC_TABLE = new Uint32Array(256);

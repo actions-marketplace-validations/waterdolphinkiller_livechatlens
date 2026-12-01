@@ -24,3 +24,5 @@ jobs:
         run: npm run test:extension-dom
       - name: Run US Corpora Offline Evaluation
         run: npm run eval:us-corpora:offline
+      - name: Run public accuracy evaluation (fails if any score drops below eval/baseline.json)
+        run: npm run eval:check

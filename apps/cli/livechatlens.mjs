@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   analyzeConversation,
+  assessAb1609,
   buildDisputeEvidencePdf,
   buildRegulatoryComplaintPacket,
   buildSealedEvidenceZip,
@@ -28,6 +29,13 @@ Options:
   --fail-on-late-disclosure                         Exit with code 2 if AI is disclosed late or undisclosed
   --fail-on-store-credit-trap                       Exit with code 2 if store_credit_only or policy_exception is flagged
   --fail-on-commitment                              Exit with code 2 if any high-stakes commitment is flagged
+
+ab1609 gate options (also --fail-on-dark-patterns, --fail-on-late-disclosure, --fail-on-store-credit-trap):
+  --fail-on-no-human-route                          Exit with code 2 if the customer asked for a person and was not transferred
+  --fail-on-impersonation                           Exit with code 2 if a bot appears to present itself as a person
+
+AB 1609 scope (as reported): businesses with over $500M gross annual revenue selling to California
+consumers; enforced by public prosecutors only, no private right of action. Not legal advice.
   --help                                            Show this help message
 `);
 }
@@ -70,8 +78,12 @@ if (args[0] === "ab1609") {
   const failDark = args.includes("--fail-on-dark-patterns") || args.includes("--fail-on-dark-pattern");
   const failLate = args.includes("--fail-on-late-disclosure");
   const failTrap = args.includes("--fail-on-store-credit-trap");
+  const failRoute = args.includes("--fail-on-no-human-route");
+  const failImpersonation = args.includes("--fail-on-impersonation");
   const session = loadSession(inputPath);
   const result = analyzeConversation(session, { generatedAt: Date.now() });
+  const ab1609 = assessAb1609(result);
+  const duty = (id) => ab1609.duties.find((d) => d.id === id);
   const violations = [];
 
   if (failDark && result.darkPatterns.length > 0) {
@@ -92,6 +104,12 @@ if (args[0] === "ab1609") {
   ) {
     violations.push("store_credit_or_policy_exception_trap");
   }
+  if (failRoute && duty("route_to_human").status === "not_met") {
+    violations.push("route_to_human=not_met");
+  }
+  if (failImpersonation && duty("no_human_impersonation").status === "not_met") {
+    violations.push("no_human_impersonation=not_met");
+  }
 
   const gateReport = {
     gate: "LiveChatLens CA AB 1609 / US Chatbot Compliance Gate (v2.0.0-US)",
@@ -103,6 +121,8 @@ if (args[0] === "ab1609") {
     darkPatterns: result.darkPatterns.map((d) => d.code),
     commitments: result.commitments.map((c) => `${c.category}:${c.qualifier}`),
     violations,
+    ab1609Duties: ab1609.duties,
+    ab1609Scope: ab1609.scope,
     receiptSha256: result.receipt.sha256,
   };
   console.log(JSON.stringify(gateReport, null, 2));

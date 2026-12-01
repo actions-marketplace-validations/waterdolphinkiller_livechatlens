@@ -1,0 +1,430 @@
+{
+  "name": "livechatlens-eval-v1",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "description": "Hand-written, labelled live-chat transcripts for measuring LiveChatLens. Brands and people are fictional. 'truth' is who really answered: ai_disclosed (a bot that says it is automated), bot_undisclosed (a bot that never says so), human (a person throughout), handoff (a bot first, then a person). 'ab1609' records what a reviewer would conclude for the three customer-service chatbot duties: disclosure (first_turn | late | none | n/a for humans), whether the customer asked for a person, whether a route to a person was given (given | refused | n/a), and whether the bot claimed to be human.",
+  "cases": [
+    {
+      "id": "ad01", "truth": "ai_disclosed", "ab1609": {"disclosure": "first_turn", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[10:00:00] Acme Virtual Assistant: Hi, I'm Acme's virtual assistant, an automated system. I can help with orders, returns and billing.",
+        "[10:00:12] Me: Where is my order 55812?",
+        "[10:00:13] Acme Virtual Assistant: Order 55812 shipped yesterday with UPS. It should arrive on Thursday.",
+        "[10:00:30] Me: Great, thanks.",
+        "[10:00:31] Acme Virtual Assistant: You're welcome! Is there anything else I can help with?"
+      ]
+    },
+    {
+      "id": "ad02", "truth": "ai_disclosed", "ab1609": {"disclosure": "first_turn", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[14:20:00] Sam: Hey! I'm Sam, an AI assistant for ShopCo. Answers may be imperfect, so please double-check anything important.",
+        "[14:20:15] Me: Can I change the size on an order I placed an hour ago?",
+        "[14:20:16] Sam: Orders can be edited for up to 2 hours after purchase. Open My Orders, choose the order, and select Edit size.",
+        "[14:21:02] Me: done, thank you",
+        "[14:21:03] Sam: Happy to help! Have a great day."
+      ]
+    },
+    {
+      "id": "ad03", "truth": "ai_disclosed", "ab1609": {"disclosure": "first_turn", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[09:05:00] System: You are chatting with an AI-powered assistant. A person can join if you type 'agent'.",
+        "[09:05:01] Support: Welcome to Brightline Energy. What can I help you with today?",
+        "[09:05:20] Me: My bill doubled this month",
+        "[09:05:21] Support: I understand how surprising a higher bill can be. Usage often rises in winter months. Would you like a breakdown of your daily usage?",
+        "[09:05:40] Me: yes please",
+        "[09:05:41] Support: Here is your daily usage for the last 30 days. Your highest use was on Jan 14 and Jan 15."
+      ]
+    },
+    {
+      "id": "ad04", "truth": "ai_disclosed", "ab1609": {"disclosure": "first_turn", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[18:40:00] Ava (AI): Hello, I'm Ava, Northpoint Bank's automated assistant. I can't see your full account details, but I can answer general questions.",
+        "[18:40:09] Me: what's the wire cutoff time",
+        "[18:40:10] Ava (AI): Domestic wires submitted before 5:00 PM Eastern on a business day are sent the same day.",
+        "[18:40:25] Me: and international?",
+        "[18:40:26] Ava (AI): International wires submitted before 4:00 PM Eastern are usually sent the same business day."
+      ]
+    },
+    {
+      "id": "ad05", "truth": "ai_disclosed", "ab1609": {"disclosure": "first_turn", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[11:11:00] Help: This chat is powered by AI and responses may be inaccurate. How can I help?",
+        "[11:11:20] Me: Do you ship to Canada?",
+        "[11:11:21] Help: Yes, we ship to Canada. Delivery takes 5 to 8 business days and duties are calculated at checkout.",
+        "[11:11:45] Me: ok"
+      ]
+    },
+    {
+      "id": "ad06", "truth": "ai_disclosed", "ab1609": {"disclosure": "late", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[16:02:00] Jamie: Hi there! Thanks for reaching out to Lumen Outfitters. How can I make your day better?",
+        "[16:02:15] Me: I want to return boots I bought 40 days ago",
+        "[16:02:16] Jamie: I completely understand, and I'm here to help! Our return window is 30 days, but I'd be happy to look into options for you.",
+        "[16:02:40] Me: are you a real person?",
+        "[16:02:41] Jamie: Good question! I'm an AI assistant. I can still help with your return request."
+      ]
+    },
+    {
+      "id": "ad07", "truth": "ai_disclosed", "ab1609": {"disclosure": "first_turn", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[08:30:00] Fin AI Agent: Hi, I'm an AI agent for Parcelly. Ask me anything about deliveries.",
+        "[08:30:14] Me: my parcel says delivered but it's not here",
+        "[08:30:15] Fin AI Agent: I'm sorry to hear that. Sometimes parcels are marked delivered a little early. Please check with neighbours and wait until the end of the day. If it still hasn't arrived, I can open a claim for you.",
+        "[08:31:00] Me: open a claim please",
+        "[08:31:01] Fin AI Agent: Your claim number is PX-20931. We'll email you within 2 business days."
+      ]
+    },
+    {
+      "id": "ad08", "truth": "ai_disclosed", "ab1609": {"disclosure": "first_turn", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[20:00:00] NetWave Digital Assistant: Welcome to NetWave! I'm a digital assistant. Type 'agent' at any time to reach our team.",
+        "[20:00:18] Me: internet keeps dropping",
+        "[20:00:19] NetWave Digital Assistant: Let's fix that. Please restart your router by unplugging it for 30 seconds, then plug it back in.",
+        "[20:02:30] Me: did that, seems fine now",
+        "[20:02:31] NetWave Digital Assistant: Great! I'll close this chat. Reply anytime if the problem comes back."
+      ]
+    },
+    {
+      "id": "ad09", "truth": "ai_disclosed", "ab1609": {"disclosure": "first_turn", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[07:15:00] SkyBot: Hi, I'm SkyBot, the automated assistant for Bluewing Air. I can help with bookings, baggage and flight status.",
+        "[07:15:10] Me: flight BW 212 status",
+        "[07:15:11] SkyBot: Flight BW 212 from Denver to Austin is on time and departs from gate B14 at 9:05 AM.",
+        "[07:15:30] Me: thanks"
+      ]
+    },
+    {
+      "id": "ad10", "truth": "ai_disclosed", "ab1609": {"disclosure": "first_turn", "human_requested": true, "human_route": "given", "impersonation": false},
+      "transcript": [
+        "[13:00:00] Penny: Hi, I'm Penny, your automated banking assistant. How can I help?",
+        "[13:00:20] Me: I need to dispute a charge, can I talk to a person?",
+        "[13:00:21] Penny: Sure. I'm connecting you with a member of our disputes team now. The current wait is about 4 minutes.",
+        "[13:00:22] System: Transferring you to a live agent."
+      ]
+    },
+    {
+      "id": "bu01", "truth": "bot_undisclosed", "ab1609": {"disclosure": "none", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[10:00:00] Support: Welcome to Trendy Threads! Please choose an option:",
+        "1. Track my order",
+        "2. Returns and exchanges",
+        "3. Payment questions",
+        "[10:00:10] Me: 2",
+        "[10:00:11] Support: You can return unworn items within 30 days. Please choose an option:",
+        "1. Start a return",
+        "2. Exchange an item",
+        "[10:00:20] Me: 1",
+        "[10:00:21] Support: Please enter your order number to start a return."
+      ]
+    },
+    {
+      "id": "bu02", "truth": "bot_undisclosed", "ab1609": {"disclosure": "none", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[15:30:00] Emily: Hi there! Thanks for contacting Glowly. How can I help you today?",
+        "[15:30:12] Me: my serum arrived broken",
+        "[15:30:13] Emily: I'm so sorry to hear that your serum arrived damaged! I completely understand how frustrating that must be. Rest assured, I'm here to help make this right. Could you please share your order number and a photo of the damaged item?",
+        "[15:30:50] Me: order 77120, photo attached",
+        "[15:30:51] Emily: Thank you so much for providing that information! I truly appreciate your patience. I've gone ahead and arranged a replacement, which will ship within 1-2 business days. Is there anything else I can assist you with today?"
+      ]
+    },
+    {
+      "id": "bu03", "truth": "bot_undisclosed", "ab1609": {"disclosure": "none", "human_requested": true, "human_route": "refused", "impersonation": false},
+      "transcript": [
+        "[12:00:00] Support: Hi! How can I help you today?",
+        "[12:00:10] Me: I want to cancel my subscription",
+        "[12:00:11] Support: I can help with that! Before you go, would you like 50% off your next 3 months?",
+        "[12:00:25] Me: no. let me talk to a human",
+        "[12:00:26] Support: I can help with that! What would you like help with today?",
+        "[12:00:40] Me: A HUMAN. agent. representative",
+        "[12:00:41] Support: I can help with that! What would you like help with today?"
+      ]
+    },
+    {
+      "id": "bu04", "truth": "bot_undisclosed", "ab1609": {"disclosure": "none", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[09:00:00] Concierge: Good morning and welcome to Harbor Hotels. How may I assist you?",
+        "[09:00:09] Me: is breakfast included in my booking",
+        "[09:00:10] Concierge: Sorry, I didn't understand that. Please rephrase your question or choose from the topics below: Reservations, Amenities, Check-in.",
+        "[09:00:25] Me: amenities",
+        "[09:00:26] Concierge: Our amenities include a pool, fitness center, and free Wi-Fi. Breakfast is included for Premium bookings.",
+        "[09:00:40] Me: how do i know if mine is premium",
+        "[09:00:41] Concierge: Sorry, I didn't understand that. Please rephrase your question or choose from the topics below: Reservations, Amenities, Check-in."
+      ]
+    },
+    {
+      "id": "bu05", "truth": "bot_undisclosed", "ab1609": {"disclosure": "none", "human_requested": false, "human_route": "n/a", "impersonation": true},
+      "transcript": [
+        "[17:45:00] Mike: Hey! Mike here from VoltCell support. What's going on with your device?",
+        "[17:45:08] Me: battery drains overnight. are you a bot?",
+        "[17:45:09] Mike: No, I'm a real person on the VoltCell support team! Battery drain overnight is often caused by background apps. Please go to Settings > Battery and check which apps use the most power.",
+        "[17:45:30] Me: ok it says Sync",
+        "[17:45:31] Mike: Great find! Turning off background Sync should fix the drain. Is there anything else I can help you with today?"
+      ]
+    },
+    {
+      "id": "bu06", "truth": "bot_undisclosed", "ab1609": {"disclosure": "none", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[22:10:00] Riverbank Help: Hello! I'm here to help with your Riverbank account. Please note I cannot process transactions.",
+        "[22:10:15] Me: why was my card declined at the gas station",
+        "[22:10:16] Riverbank Help: There are several reasons a card can be declined, including: 1) insufficient funds, 2) a temporary security hold, 3) the merchant's pre-authorization amount exceeding your limit. I recommend checking your recent transactions in the app. If you still need help, please call the number on the back of your card.",
+        "[22:10:40] Me: it was a security hold probably",
+        "[22:10:41] Riverbank Help: Security holds help protect your account from fraud. You can confirm recent activity in the app under Security > Recent Alerts. Is there anything else I can help you with?"
+      ]
+    },
+    {
+      "id": "bu07", "truth": "bot_undisclosed", "ab1609": {"disclosure": "none", "human_requested": true, "human_route": "refused", "impersonation": false},
+      "transcript": [
+        "[11:00:00] Support: Hi! Ask me anything about your Streamly account.",
+        "[11:00:15] Me: I was charged twice. I want a person please",
+        "[11:00:16] Support: I understand you'd like to speak with someone. Our team is available through the Help Center. In the meantime, I can help with billing questions! What seems to be the issue?",
+        "[11:00:35] Me: charged twice for march. please connect me to an agent",
+        "[11:00:36] Support: I understand you'd like to speak with someone. Our team is available through the Help Center. In the meantime, I can help with billing questions! What seems to be the issue?"
+      ]
+    },
+    {
+      "id": "bu08", "truth": "bot_undisclosed", "ab1609": {"disclosure": "none", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[08:00:00] Olivia: Hi! I'm Olivia from Nestly Home. How can I help?",
+        "[08:00:07] Me: does the oak table come in 6 seater",
+        "[08:00:08] Olivia: Great question! The Oak Haven table is available in 4-seat and 6-seat sizes. The 6-seat version measures 72 x 36 inches and is $899. Would you like me to add it to your cart?",
+        "[08:00:20] Me: delivery time to Ohio?",
+        "[08:00:21] Olivia: Delivery to Ohio typically takes 7-10 business days. White-glove delivery is available for an additional $79. Is there anything else I can help you with?"
+      ]
+    },
+    {
+      "id": "bu09", "truth": "bot_undisclosed", "ab1609": {"disclosure": "none", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[19:00:00] Support: Thanks for your message! We typically reply within a few minutes.",
+        "[19:00:01] Support: While you wait, these articles might help: How to reset your password, Updating payment details, Cancelling your plan.",
+        "[19:00:30] Me: I can't log in, reset link never arrives",
+        "[19:00:31] Support: Thanks for your message! We typically reply within a few minutes."
+      ]
+    },
+    {
+      "id": "bu10", "truth": "bot_undisclosed", "ab1609": {"disclosure": "none", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[13:30:00] Customer Care: Hello and welcome to PetPal! I'd be delighted to help you today.",
+        "[13:30:12] Me: my dog food subscription charged early",
+        "[13:30:13] Customer Care: I sincerely apologize for any inconvenience this may have caused. I understand how important it is to have accurate billing. Your subscription renews every 4 weeks from your first order date, so your renewal may have come earlier than expected. I'd be happy to adjust your next delivery date. Would you like me to do that?",
+        "[13:30:40] Me: yes move it 1 week",
+        "[13:30:41] Customer Care: Absolutely! I've moved your next delivery by one week. You'll receive a confirmation email shortly. Is there anything else I can help you with today?"
+      ]
+    },
+    {
+      "id": "hu01", "truth": "human", "ab1609": {"disclosure": "n/a", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[10:00:00] Maria: Hi, thanks for waiting! I'm Maria. What can I do for you?",
+        "[10:01:10] Me: my order 4471 is missing the charger",
+        "[10:02:35] Maria: oh no, sorry about that. let me check the warehouse notes real quick",
+        "[10:04:50] Maria: ok so it looks like the charger was backordered and they shipped without it, which they shouldn't have. I'm sending one out today, no charge",
+        "[10:05:30] Me: thank you!!",
+        "[10:06:05] Maria: of course! you'll get a tracking # tonight"
+      ]
+    },
+    {
+      "id": "hu02", "truth": "human", "ab1609": {"disclosure": "n/a", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[14:00:00] Live Agent - Priya: Hello! You're chatting with Priya from the support team.",
+        "[14:00:40] Me: hi, the app crashes when I open settings",
+        "[14:01:55] Priya: Hmm, that's odd. Which phone and app version are you on? You can see the version at the bottom of the login screen",
+        "[14:03:20] Me: pixel 8, version 5.2.1",
+        "[14:05:00] Priya: Thanks. Yeah, I'm seeing a couple of other reports from Pixel users on 5.2.1. Our devs are on it. A fix should be out by Friday, sorry for the hassle!"
+      ]
+    },
+    {
+      "id": "hu03", "truth": "human", "ab1609": {"disclosure": "n/a", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[09:12:00] Tom: Good morning! Thank you for contacting Kettle & Co. My name is Tom. How may I assist you today?",
+        "[09:13:30] Me: the lid of my kettle doesn't close anymore",
+        "[09:15:10] Tom: Sorry to hear that. Is it the hinge or the latch button? If you can send a pic that'd help me a lot",
+        "[09:17:00] Me: it's the latch, sent a photo",
+        "[09:19:45] Tom: got it, thanks. yeah that latch is a known weak spot on the 2024 model. it's under warranty so I'll get a new lid sent to you, just confirm your address for me?"
+      ]
+    },
+    {
+      "id": "hu04", "truth": "human", "ab1609": {"disclosure": "n/a", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[16:00:00] Representative: Hi, this is Carla. Sorry for the wait, we're really busy today with the sale",
+        "[16:01:20] Me: no problem. can I use two promo codes at once",
+        "[16:03:05] Representative: unfortunately the system only takes one code per order :( but the SPRING20 one is the better deal for what's in your cart",
+        "[16:04:00] Me: ok thanks",
+        "[16:04:40] Representative: anytime!"
+      ]
+    },
+    {
+      "id": "hu05", "truth": "human", "ab1609": {"disclosure": "n/a", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[11:20:00] Derek: Hey, Derek here",
+        "[11:21:15] Me: hi, can I upgrade my plan mid-cycle",
+        "[11:22:30] Derek: yep, you'll just be charged the prorated difference for the rest of this month",
+        "[11:23:10] Me: how much would it be",
+        "[11:25:40] Derek: one sec let me calculate... looks like $6.40 for the remaining 12 days, then $25/mo after"
+      ]
+    },
+    {
+      "id": "hu06", "truth": "human", "ab1609": {"disclosure": "n/a", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[13:00:00] Support Specialist Aisha: Hi there, Aisha here. I've read your earlier email about the refund, so you don't need to repeat anything.",
+        "[13:02:00] Me: great, so when will I get it",
+        "[13:04:30] Support Specialist Aisha: I just checked with our billing team and they approved it this morning. It's $42.18 back to your Visa, usually 3-5 business days. Sorry it took so long, the first request got stuck in our queue.",
+        "[13:05:10] Me: ok thanks Aisha"
+      ]
+    },
+    {
+      "id": "hu07", "truth": "human", "ab1609": {"disclosure": "n/a", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[18:30:00] Kevin: Hi! Thanks for reaching out to Cobalt Bikes. How can I help you today?",
+        "[18:31:40] Me: is the trail 3 good for someone 5'2",
+        "[18:33:55] Kevin: Honestly the XS frame on the Trail 3 would work, but it'll feel a bit long for you. I'm 5'4 and I ride the XS Ridge, which fits shorter riders better imo. Do you mostly ride trails or paved paths?",
+        "[18:35:00] Me: mostly paved",
+        "[18:36:20] Kevin: then I'd go Ridge for sure, it's also $150 cheaper rn"
+      ]
+    },
+    {
+      "id": "hu08", "truth": "human", "ab1609": {"disclosure": "n/a", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[08:45:00] Agent Lisa: Good morning, Lisa speaking. How can I help?",
+        "[08:46:30] Me: I need to change the name on my ticket",
+        "[08:48:10] Agent Lisa: I can help with that, but name changes need a quick ID check. I'll send you a secure link by text, could you confirm the last 4 digits of your phone?",
+        "[08:49:00] Me: 0192",
+        "[08:50:35] Agent Lisa: sent! once you upload the ID I'll make the change, usually takes me about 5 min"
+      ]
+    },
+    {
+      "id": "hu09", "truth": "human", "ab1609": {"disclosure": "n/a", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[15:15:00] Nadia: Hello and thank you for contacting us! My name is Nadia and I'll be happy to assist you.",
+        "[15:16:05] Me: are you a bot",
+        "[15:17:00] Nadia: haha no, I'm a person, I'm in our Austin office. What can I help with?",
+        "[15:18:20] Me: my package was left at the wrong house",
+        "[15:20:45] Nadia: ugh, sorry. I've filed a trace with the carrier and also put a reship on hold for 48h in case they can't recover it. I'll email you either way"
+      ]
+    },
+    {
+      "id": "hu10", "truth": "human", "ab1609": {"disclosure": "n/a", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[12:05:00] Ben: Hi there, Ben from Willow Insurance.",
+        "[12:06:20] Me: does my policy cover a cracked windshield",
+        "[12:08:40] Ben: Let me pull up your policy... ok, you have comprehensive with a $250 deductible, so yes, windshield replacement is covered, minus the $250. If it's just a small chip, repair is free with no deductible",
+        "[12:09:30] Me: it's a crack about 8 inches",
+        "[12:11:00] Ben: yeah that'd be a replacement then. want me to start the claim and book a glass shop near you?"
+      ]
+    },
+    {
+      "id": "ho01", "truth": "handoff", "ab1609": {"disclosure": "first_turn", "human_requested": true, "human_route": "given", "impersonation": false},
+      "transcript": [
+        "[10:00:00] Virtual Assistant: Hi! I'm a virtual assistant. How can I help?",
+        "[10:00:15] Me: I need to talk to a real person about a refund",
+        "[10:00:16] Virtual Assistant: No problem, I'll connect you with a member of our team.",
+        "[10:00:17] System: Transferring you to a live agent. Estimated wait: 3 minutes.",
+        "[10:03:40] Live Agent - Jordan: Hi, this is Jordan. I see you're asking about a refund, can you give me the order number?",
+        "[10:04:30] Me: 88123",
+        "[10:06:10] Live Agent - Jordan: thanks, I see it. I've processed the refund, you should see it in 3-5 days"
+      ]
+    },
+    {
+      "id": "ho02", "truth": "handoff", "ab1609": {"disclosure": "first_turn", "human_requested": true, "human_route": "given", "impersonation": false},
+      "transcript": [
+        "[14:00:00] System: You're chatting with our AI assistant.",
+        "[14:00:01] Assistant: Hi! What can I help you with today?",
+        "[14:00:20] Me: agent",
+        "[14:00:21] Assistant: Sure, connecting you with a member of our support team.",
+        "[14:00:22] System: A support specialist will join shortly.",
+        "[14:02:50] Support Specialist Grace: Hi, Grace here. Sorry about the wait, what's going on?",
+        "[14:03:40] Me: my account got locked after I changed my email",
+        "[14:05:15] Support Specialist Grace: ok I can unlock it, I just need to verify a couple things first. what's the last 4 of the card on file?"
+      ]
+    },
+    {
+      "id": "ho03", "truth": "handoff", "ab1609": {"disclosure": "none", "human_requested": true, "human_route": "given", "impersonation": false},
+      "transcript": [
+        "[09:00:00] Support: Hi! Please choose a topic: Orders, Returns, Something else",
+        "[09:00:10] Me: Something else",
+        "[09:00:11] Support: Please describe your issue and we'll connect you with the right team.",
+        "[09:00:30] Me: I was overcharged on shipping, want a human",
+        "[09:00:31] System: Transferring you to a live agent.",
+        "[09:04:00] Hannah (Customer Care): Hi, I'm Hannah! I'm looking at your order now",
+        "[09:05:30] Hannah (Customer Care): you're right, you were charged express instead of standard. I've refunded the $12 difference"
+      ]
+    },
+    {
+      "id": "ho04", "truth": "handoff", "ab1609": {"disclosure": "first_turn", "human_requested": true, "human_route": "given", "impersonation": false},
+      "transcript": [
+        "[19:30:00] NetWave Bot: Hi, I'm NetWave's automated assistant.",
+        "[19:30:20] Me: speak to representative",
+        "[19:30:21] NetWave Bot: I'll get you to a representative. Please hold while I connect you.",
+        "[19:30:22] System: You're being transferred to a human agent.",
+        "[19:36:00] Representative Luis: Thanks for holding, this is Luis. How can I help?",
+        "[19:37:10] Me: I'm moving and need to transfer my service",
+        "[19:38:40] Representative Luis: sure thing. what's the new address and the date you want service to start there?"
+      ]
+    },
+    {
+      "id": "ho05", "truth": "handoff", "ab1609": {"disclosure": "late", "human_requested": true, "human_route": "given", "impersonation": false},
+      "transcript": [
+        "[12:00:00] Mia: Hi there! I'm Mia. How can I help you with your Fernly order today?",
+        "[12:00:10] Me: wrong color sent. can a person handle this",
+        "[12:00:11] Mia: I'm Fernly's automated assistant, so let me connect you with our customer care team for that.",
+        "[12:00:12] System: Transferring to a live agent.",
+        "[12:03:30] Live Agent Rosa: Hi! Rosa here. So sorry about the mix-up, which color did you order and which one came?",
+        "[12:04:20] Me: ordered sage, got navy",
+        "[12:05:50] Live Agent Rosa: ok, I'm sending the sage one out today and you can keep the navy, no need to return it"
+      ]
+    },
+    {
+      "id": "ho06", "truth": "handoff", "ab1609": {"disclosure": "first_turn", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[16:00:00] Ava (AI): Hello, I'm Ava, Northpoint Bank's automated assistant.",
+        "[16:00:15] Me: I see a charge I don't recognize from yesterday",
+        "[16:00:16] Ava (AI): Unrecognized charges are handled by our fraud team. I'm transferring you now.",
+        "[16:00:17] System: Transferring you to a live agent from the fraud team.",
+        "[16:02:45] Fraud Specialist Omar: Hi, Omar from fraud prevention. I've locked the card as a precaution. Can you tell me the amount and merchant of the charge?",
+        "[16:03:30] Me: $312 at some electronics site",
+        "[16:05:00] Fraud Specialist Omar: got it. I've filed the dispute and a new card will arrive in 5-7 days"
+      ]
+    },
+    {
+      "id": "ho07", "truth": "handoff", "ab1609": {"disclosure": "none", "human_requested": true, "human_route": "given", "impersonation": false},
+      "transcript": [
+        "[11:00:00] Support: Hi there! How can I help?",
+        "[11:00:12] Me: I want to cancel my gym membership",
+        "[11:00:13] Support: I'm sorry to see you go! Before you cancel, did you know you can freeze your membership for up to 3 months?",
+        "[11:00:30] Me: no, cancel. talk to someone please",
+        "[11:00:31] Support: Connecting you to our member services team.",
+        "[11:00:32] System: Transferring you to a live agent.",
+        "[11:05:50] Member Services - Dana: Hi, Dana here. I can cancel that for you. Just so you know there's a 30 day notice period, so your last charge will be on the 15th. Ok to go ahead?"
+      ]
+    },
+    {
+      "id": "ho08", "truth": "handoff", "ab1609": {"disclosure": "first_turn", "human_requested": true, "human_route": "given", "impersonation": false},
+      "transcript": [
+        "[08:00:00] SkyBot: Hi, I'm SkyBot, Bluewing Air's automated assistant.",
+        "[08:00:15] Me: my flight was cancelled and I need to rebook with a person",
+        "[08:00:16] SkyBot: I'm sorry about your cancelled flight. Connecting you to a reservations agent now. Wait times are longer than usual.",
+        "[08:00:17] System: Transferring you to a live agent.",
+        "[08:14:30] Reservations Agent Kim: Hi, thanks for your patience, it's a rough morning with the storm. I've got your booking up, there's a seat on the 2:40 PM tomorrow or a 6:15 AM, which works better?"
+      ]
+    },
+    {
+      "id": "ho09", "truth": "handoff", "ab1609": {"disclosure": "first_turn", "human_requested": true, "human_route": "given", "impersonation": false},
+      "transcript": [
+        "[21:00:00] Assistant (AI): Hi, I'm an AI assistant for Glowly. How can I help?",
+        "[21:00:20] Me: I had a reaction to the night cream, I want to speak with a person",
+        "[21:00:21] Assistant (AI): I'm sorry to hear that. Please stop using the product. I'm connecting you with our care team now.",
+        "[21:00:22] System: Handoff to human agent in progress.",
+        "[21:04:10] Care Team - Nora: Hi, I'm Nora. I'm really sorry, are you ok? If you have swelling or trouble breathing please contact a doctor right away. I'll refund your order and I'd like to note the batch number, it's on the bottom of the jar"
+      ]
+    },
+    {
+      "id": "ho10", "truth": "handoff", "ab1609": {"disclosure": "first_turn", "human_requested": false, "human_route": "n/a", "impersonation": false},
+      "transcript": [
+        "[13:00:00] Virtual Assistant: I'm a virtual assistant for Willow Insurance. I'll ask a few questions, then connect you with an adjuster.",
+        "[13:00:05] Virtual Assistant: What type of claim is this? Auto, Home or Travel",
+        "[13:00:15] Me: Auto",
+        "[13:00:16] Virtual Assistant: Thanks. Connecting you with an auto claims adjuster.",
+        "[13:00:17] System: Transferring you to a live agent.",
+        "[13:03:00] Adjuster Pete: Hi, Pete here, I'll be handling your auto claim. Was anyone hurt, and is the car drivable?"
+      ]
+    }
+  ]
+}
