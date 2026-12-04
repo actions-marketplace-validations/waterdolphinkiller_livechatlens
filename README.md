@@ -3,7 +3,7 @@
 ![LiveChatLens Demo](docs/media/livechatlens-demo.gif)
 
 > **100% Local-First · Zero Cloud Uploads · Read-Only Chrome MV3 + CLI + GitHub Action · Apache-2.0 · 0% Human False-Positive Rate**  
-> **Live Playground:** [livechatlens.dev](https://livechatlens.dev) · **Full-HD Showcase:** [`docs/media/livechatlens-demo.mp4`](docs/media/livechatlens-demo.mp4)
+> **Live Playground:** [livechatlens.pages.dev](https://livechatlens.pages.dev) · **Full-HD Showcase:** [`docs/media/livechatlens-demo.mp4`](docs/media/livechatlens-demo.mp4)
 
 ---
 
