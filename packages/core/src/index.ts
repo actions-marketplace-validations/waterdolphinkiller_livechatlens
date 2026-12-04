@@ -17,3 +17,18 @@ export { assessAb1609, AB1609_SCOPE } from "./ab1609.js";
 export { buildRfc3161Request, inspectRfc3161Token, requestRfc3161Timestamp } from "./tsa.js";
 export { verifyEvidenceReceipt } from "./verifier.js";
 export { createZipBytes, buildSealedEvidenceZip } from "./zip.js";
+export { assessExitReadiness } from "./copilot/exitguard.js";
+export { PROMISE_LOCK_GENESIS, promiseLockKey, buildPromiseLockChain, verifyPromiseLockChain } from "./copilot/promiselock.js";
+export { extractPolicyTerms, compareChatWithPolicy } from "./copilot/policy.js";
+export { detectAgentPromptInjection, evaluateConsumerMandate } from "./copilot/agentguard.js";
+export { buildEscapeRoutePlan } from "./copilot/escaperoute.js";
+export { scoreBotBingo, computeTimeCost, computeRunaroundScore } from "./copilot/engagement.js";
+export {
+  buildSessionDigest,
+  buildSupportWrapped,
+  renderSupportWrappedSvg,
+  buildMerchantMemory,
+  buildFollowUpDeadlines,
+  buildTransparencyIndexEntry,
+} from "./copilot/wrapped.js";
+export { buildCopilotReport } from "./copilot/index.js";

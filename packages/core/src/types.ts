@@ -220,3 +220,277 @@ export interface AnalysisResult {
   abstentionReason?: string;
   receipt: EvidenceReceipt;
 }
+
+// ---------------------------------------------------------------------------
+// v2.2 Consumer Copilot layer (never changes the verdict / fusion scoring)
+// ---------------------------------------------------------------------------
+
+export type ExitGuardItemId =
+  | "case_reference"
+  | "written_confirmation"
+  | "human_approval"
+  | "refund_timeline";
+
+export type ExitGuardItemStatus = "met" | "missing" | "not_applicable";
+
+export interface ExitGuardItem {
+  id: ExitGuardItemId;
+  label: string;
+  status: ExitGuardItemStatus;
+  turnIds: string[];
+  why: string;
+  promptEn: string;
+  promptZh: string;
+}
+
+export type ExitGuardUrgency = "ok" | "info" | "warn" | "critical";
+
+export interface ExitGuardReport {
+  closingDetected: boolean;
+  closingTurnId?: string;
+  closingSignal?: string;
+  urgency: ExitGuardUrgency;
+  metCount: number;
+  applicableCount: number;
+  items: ExitGuardItem[];
+  summary: string;
+}
+
+export interface PromiseLock {
+  seq: number;
+  commitmentId: string;
+  turnId: string;
+  category: CommitmentCategory;
+  qualifier: CommitmentQualifier;
+  lockedAt: number;
+  excerptRedacted: string;
+  lockSha256: string;
+  chainSha256: string;
+}
+
+export interface PromiseLockChain {
+  locks: PromiseLock[];
+  headSha256: string;
+}
+
+export type PolicyRefundMethod = "original_payment" | "store_credit" | "either" | "unknown";
+
+export interface PolicyTerms {
+  refundWindowDays?: number;
+  refundMethod: PolicyRefundMethod;
+  noRestockingFee: boolean;
+  restockingFeePercent?: number;
+  freeReturnShipping: boolean;
+  cancelAnytime: boolean;
+  noCancellationFee: boolean;
+  matchedClauses: string[];
+}
+
+export interface PolicySnapshot {
+  url: string;
+  title?: string;
+  capturedAt: number;
+  text: string;
+}
+
+export type PolicyConflictCode =
+  | "STORE_CREDIT_VS_POLICY_REFUND"
+  | "RESTOCKING_FEE_VS_POLICY"
+  | "REFUND_DENIAL_VS_POLICY_WINDOW"
+  | "CANCELLATION_BLOCK_VS_POLICY"
+  | "RETURN_SHIPPING_FEE_VS_POLICY";
+
+export interface PolicyConflict {
+  code: PolicyConflictCode;
+  turnId: string;
+  chatExcerptRedacted: string;
+  policyClause: string;
+  explanation: string;
+}
+
+export interface PolicyComparison {
+  snapshotUrlRedacted: string;
+  snapshotCapturedAt: number;
+  snapshotSha256: string;
+  terms: PolicyTerms;
+  conflicts: PolicyConflict[];
+  sameSite: boolean;
+  notes: string[];
+}
+
+export type AgentInjectionCode =
+  | "INSTRUCTION_OVERRIDE"
+  | "AGENT_DIRECTED_COMMAND"
+  | "CHAT_TEMPLATE_TOKENS"
+  | "CONCEAL_FROM_USER"
+  | "HIDDEN_TEXT_PAYLOAD";
+
+export interface AgentInjectionFinding {
+  code: AgentInjectionCode;
+  turnId: string;
+  hidden: boolean;
+  excerptRedacted: string;
+  explanation: string;
+}
+
+export interface AgentInjectionReport {
+  detected: boolean;
+  findings: AgentInjectionFinding[];
+  summary: string;
+}
+
+export interface ConsumerMandate {
+  noStoreCredit?: boolean;
+  refundToOriginalPayment?: boolean;
+  noFees?: boolean;
+  noNewSubscription?: boolean;
+}
+
+export type MandateRuleId = "noStoreCredit" | "refundToOriginalPayment" | "noFees" | "noNewSubscription";
+
+export interface MandateViolation {
+  rule: MandateRuleId;
+  status: "offered" | "accepted";
+  offerTurnId: string;
+  acceptanceTurnId?: string;
+  offerExcerptRedacted: string;
+  explanation: string;
+}
+
+export interface MandateReport {
+  active: boolean;
+  violations: MandateViolation[];
+  acceptedCount: number;
+  summary: string;
+}
+
+export interface EscapeRoutePlan {
+  platformId: string;
+  requestCount: number;
+  escalated: boolean;
+  elapsedSinceFirstRequestMs: number;
+  triedPhrases: string[];
+  nextPhrase: string;
+  fallbacks: string[];
+  hintSource: string;
+  status: "not_needed" | "in_progress" | "stuck" | "escalated";
+}
+
+export interface BingoCell {
+  id: string;
+  label: string;
+  marked: boolean;
+  turnId?: string;
+}
+
+export interface BotBingoCard {
+  cells: BingoCell[];
+  markedCount: number;
+  lines: number;
+  bingo: boolean;
+}
+
+export interface TimeCostReport {
+  durationMs: number;
+  minutes: number;
+  hourlyRateUsd: number;
+  costUsd: number;
+}
+
+export interface RunaroundScore {
+  score: number;
+  grade: "smooth" | "bumpy" | "runaround" | "maze";
+  factors: string[];
+}
+
+export type SessionOutcome = "unknown" | "resolved_refund" | "resolved_credit" | "denied" | "pending";
+
+export interface SessionDigest {
+  digestVersion: string;
+  sessionId: string;
+  merchant: string;
+  platformId: string;
+  day: string;
+  startedAt: number;
+  durationMs: number;
+  verdict: VerdictLabel;
+  transparencyStatus: TransparencyStatus;
+  handoffRequests: number;
+  escalated: boolean;
+  darkPatternCodes: DarkPatternCode[];
+  commitmentCategories: CommitmentCategory[];
+  storeCreditTrap: boolean;
+  bingoLines: number;
+  runaroundScore: number;
+  outcome: SessionOutcome;
+  recoveredUsd: number;
+}
+
+export interface SupportWrapped {
+  year: number;
+  sessions: number;
+  merchants: number;
+  totalMinutes: number;
+  timeCostUsd: number;
+  handoffRequests: number;
+  loopsDetected: number;
+  undisclosedOrLateAi: number;
+  darkPatterns: number;
+  storeCreditTraps: number;
+  recoveredUsd: number;
+  hardestMerchant?: { merchant: string; avgRunaround: number; sessions: number };
+  mostCommonDarkPattern?: string;
+  badges: string[];
+  headline: string;
+}
+
+export interface MerchantMemory {
+  merchant: string;
+  previousSessions: number;
+  lastSeenAt?: number;
+  openPromises: number;
+  storeCreditTraps: number;
+  avgRunaround: number;
+  summary: string;
+}
+
+export interface FollowUpDeadline {
+  id: string;
+  title: string;
+  dueAt: number;
+  basis: string;
+  kind: "merchant_promise" | "fcba_billing_error" | "network_dispute_window" | "follow_up";
+}
+
+export interface TransparencyIndexEntry {
+  merchant: string;
+  platformId: string;
+  verdict: VerdictLabel;
+  transparencyStatus: TransparencyStatus;
+  disclosedFirstTurn: boolean;
+  handoffRequests: number;
+  routedToHuman: boolean;
+  darkPatternCodes: DarkPatternCode[];
+  receiptSha256: string;
+}
+
+export interface CopilotReport {
+  copilotVersion: string;
+  exitGuard: ExitGuardReport;
+  promiseLocks: PromiseLockChain;
+  agentInjection: AgentInjectionReport;
+  mandate: MandateReport;
+  escapeRoute: EscapeRoutePlan;
+  bingo: BotBingoCard;
+  timeCost: TimeCostReport;
+  runaround: RunaroundScore;
+  policy?: PolicyComparison;
+}
+
+export interface CopilotOptions {
+  now?: number;
+  hourlyRateUsd?: number;
+  mandate?: ConsumerMandate;
+  policySnapshot?: PolicySnapshot;
+  firstSeenAt?: Record<string, number>;
+}

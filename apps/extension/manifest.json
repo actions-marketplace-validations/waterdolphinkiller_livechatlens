@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "LiveChatLens — Live Chat AI Transparency & Chargeback Evidence Inspector",
-  "version": "2.1.0",
-  "description": "Local-first inspector for US live customer-support chats: AI disclosure timing (CA/UT/ME), dark patterns, human-escape friction, commitment risks, native PDF & SHA-256 chargeback packs.",
+  "version": "2.2.0",
+  "description": "Local-first US live-chat AI copilot & chargeback inspector: Exit Guard, Promise Locks, Policy Diff, Agent Guard, Support Wrapped, native PDF & SHA-256 ZIP.",
   "permissions": [
     "activeTab",
     "scripting",

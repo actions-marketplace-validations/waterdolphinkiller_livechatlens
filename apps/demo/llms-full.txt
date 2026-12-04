@@ -1,42 +1,57 @@
-# LiveChatLens — Complete US Reference for AI Search & Developers (v2.1.0-US)
+# LiveChatLens — Complete US Reference for AI Search & Developers (v2.2.0-US)
 
 ## What is LiveChatLens?
-LiveChatLens (`live-chat-ai-detector`) is a free, Apache-2.0 open-source, zero-dependency, 100% local-first inspector for US live customer-support chats. It bridges three gaps left unaddressed by existing tools:
-1. **Live-Chat AI Transparency & Dark-Pattern Auditing** (CA SB 1001, CA AB 1609 effective Jan 1, 2027, Utah Code § 13-77-103, Maine LD 1727, FTC Act § 5).
-2. **Consumer Commitment & Trap Detection** (identifying refund promises, auto-renewal cancellations, fee waivers, non-cash `store_credit_only` / travel-voucher traps, and `conditional` restocking-fee traps without false-flagging policy denials).
-3. **Bank-Ready Credit Card Chargeback Evidence Packaging** (generating native US Letter PDF reports, Chase/Amex/Citi/Capital One dispute narratives, CFPB/CA AB 1609 regulatory complaint drafts, and SHA-256 sealed ZIP archives with optional privacy-preserving RFC 3161 TSA timestamping).
+LiveChatLens (`live-chat-ai-detector`) is a free, Apache-2.0 open-source, zero-dependency, 100% local-first copilot and forensic evidence inspector for US live customer-support chats. It bridges four real-world consumer gaps:
+1. **Real-Time In-Chat Consumer Copilot (v2.2)**: Exit Guard checklists before the chat closes, tamper-evident SHA-256 Promise Lock chains, Policy Diff (Policy Time Machine) comparing chat claims against hashed merchant refund policies, platform-specific Human Escape Route playbooks, Bot Bingo, and Time-is-Money quantification.
+2. **2026 Consumer-Agent Era Defense (v2.2)**: Detects visible and hidden zero-opacity/0px DOM prompt injections aimed at consumer AI assistants (`INSTRUCTION_OVERRIDE`, `AGENT_DIRECTED_COMMAND`, `CHAT_TEMPLATE_TOKENS`, `CONCEAL_FROM_USER`, `HIDDEN_TEXT_PAYLOAD`) and enforces personal red-line mandates (`noStoreCredit`, `refundToOriginalPayment`, `noFees`, `noNewSubscription`).
+3. **Live-Chat AI Transparency & Dark-Pattern Auditing**: Observational checks aligned with CA SB 1001, CA AB 1609 (effective January 1, 2027), Utah Code § 13-77-103, Maine LD 1727, and FTC Act § 5 context — plus a turnkey GitHub Action CI gate and a zero-transcript 2027 AB 1609 Transparency Index protocol.
+4. **Bank-Ready Credit Card Chargeback Evidence Packaging**: Generates native US Letter PDFs (`chargeback-evidence.pdf`), Chase/Amex/Citi/Capital One dispute narratives, CFPB/CA AB 1609 complaint drafts, and SHA-256 Sealed Evidence ZIPs (including `copilot-report.json`, `promise-locks.json`, `policy-snapshot.txt`, optional `screenshot.png`, and opt-in hash-only RFC 3161 `timestamp.tsr`).
 
 ## Why LiveChatLens Does Not Guess AI From Writing Style
-Probabilistic AI text detectors (such as GPTZero or Originality.ai) report substantial false-positive rates on real human and ESL writing and provide no DOM, dark-pattern, or chargeback workflow. LiveChatLens relies strictly on observable UI labels, machine-readable DOM attributes, WCAG 2.1 alpha-composited contrast, render/streaming timing clues, and conversation structure — abstaining (`INCONCLUSIVE`) rather than falsely accusing human agents (**0% Human FPR** in benchmarks and 300-case fuzzing).
+Probabilistic AI text detectors suffer from high false-positive rates on polite human agents and non-native English writers and offer zero DOM, policy-diff, or chargeback capabilities. LiveChatLens inspects strictly observable UI labels, machine-readable DOM attributes, WCAG 2.1 alpha-composited contrast, render/streaming timing clues, and conversation structure — abstaining (`INCONCLUSIVE`) rather than falsely accusing human agents (**0% Human FPR** across benchmarks, red-team suites, and 1,500-case fuzzing).
 
 ## US Credit Card Dispute Code Reference
 - **Refund / Credit Not Processed**: Visa `13.6` · Mastercard `4853` · American Express `C02`
 - **Canceled Recurring Subscription / Fee Waiver**: Visa `13.2` · Mastercard `4841` · American Express `C18` / `C28`
-- **Misrepresentation / Store-Credit Trap / Pricing Quote**: Visa `13.5` / `13.3` · American Express `C31`
+- **Misrepresentation / Store-Credit Trap / Policy Contradiction**: Visa `13.5` / `13.3` · American Express `C31`
 - **Services Not Provided / Missed SLA**: Visa `13.1` · American Express `C08`
-- **US Fair Credit Billing Act (FCBA)**: Consumers generally have 60 days from the statement date to send written billing-error notice to their card issuer.
+- **US Fair Credit Billing Act (FCBA)**: Consumers generally have 60 days from the credit-card statement date to send written billing-error notice to their card issuer (verify exact dates; not legal advice).
 
 ## Supported US Live-Chat Platforms (Chrome MV3 Extension)
 Salesforce Agentforce (including open Shadow DOM), Intercom Fin (with opt-in cross-origin iframe permission), Zendesk Messaging, Ada, Sierra, Gorgias, Crisp, Tidio, and a structural heuristic fallback (`adapter-heuristic-v1`) for sites using obfuscated CSS-in-JS class names.
 
-## CLI & B2B GitHub Action Commands
+## CLI & B2B GitHub Action Commands (v2.2.0-US)
 ```bash
-# Audit a chat transcript and export a bank-ready Chase PDF
+# Export a bank-ready Chase PDF or Sealed Evidence ZIP with Policy Diff
 node apps/cli/livechatlens.mjs chat.txt --format pdf --issuer chase --out dispute.pdf
+node apps/cli/livechatlens.mjs chat.txt --policy returns.txt --format zip --issuer amex --out sealed-pack.zip
 
-# Export a complete Sealed Evidence ZIP (PDF + HTML + Narrative + CFPB/AB1609 + SHA-256 manifest)
-node apps/cli/livechatlens.mjs chat.txt --format zip --issuer amex --out sealed-pack.zip
+# Run the v2.2 Consumer Copilot audit (Exit Guard, Promise Locks, Policy Diff, Agent Injection, Mandate Guard)
+node apps/cli/livechatlens.mjs copilot chat.txt --policy returns.txt --no-store-credit --no-fees --fail-on-agent-injection --fail-on-policy-conflict
+
+# Generate a zero-PII Support Chat Wrapped 2026 SVG card or AB 1609 Transparency Index JSON entry
+node apps/cli/livechatlens.mjs wrapped chat1.txt chat2.txt --year 2026 --format svg --out wrapped-2026.svg
+node apps/cli/livechatlens.mjs index-entry chat.txt --merchant example.com
 
 # Independently verify any exported receipt.json for 1-byte tampering
 node apps/cli/livechatlens.mjs verify receipt.json
 
 # Run the California AB 1609 / US Chatbot Compliance CI Gate
-node apps/cli/livechatlens.mjs ab1609 chat.txt --fail-on-dark-patterns --fail-on-late-disclosure
+node apps/cli/livechatlens.mjs ab1609 chat.txt --fail-on-dark-patterns --fail-on-late-disclosure --fail-on-no-human-route --fail-on-impersonation
 ```
 
-## Frequently Asked Questions (Summary)
-1. **How do I prove an AI chatbot promised a refund for a credit card chargeback?** Capture the chat with the Chrome extension or paste the transcript into LiveChatLens to export a PII-redacted native PDF and SHA-256 Sealed Evidence ZIP mapped to Visa 13.6 / Mastercard 4853 / Amex C02.
+## Frequently Asked Questions (14 Key Questions)
+1. **How do I prove an AI chatbot promised a refund for a credit card chargeback?** Capture the chat with the Chrome extension or paste the transcript into LiveChatLens to redact PII, lock promises in a SHA-256 chain, map Visa 13.6 / Mastercard 4853 / Amex C02, and export a native PDF and Sealed Evidence ZIP.
 2. **Does LiveChatLens upload my chat or PII?** No. Everything runs 100% locally. US SSNs, card numbers, bank accounts, phones, emails, OTPs, and URL auth tokens are automatically redacted before export.
-3. **What is a store-credit trap?** Merchants often promise a "full refund" that is restricted to non-cash store credit, merchandise credit, or future travel eCredit. LiveChatLens tags these as `store_credit_only` and updates your dispute narrative accordingly.
-4. **How does optional RFC 3161 timestamping preserve privacy?** When opted in via the Chrome extension or CLI, only the 32-byte SHA-256 hash is sent to a public Time Stamping Authority (e.g., FreeTSA) to obtain a signed `.tsr` token — zero chat text ever leaves your device.
-5. **Is LiveChatLens legal advice?** No. It provides observational UI documentation and structured templates for personal record-keeping and dispute filing, not legal advice.
+3. **What is Exit Guard?** Exit Guard detects closing prompts, CSAT surveys, and disabled inputs and alerts you before the window closes if you still lack a case ID, written email confirmation, human approval, or refund date.
+4. **How does Policy Diff (Policy Time Machine) work?** It hashes a snapshot of the merchant's Returns/Refund Policy page and flags direct contradictions between written policy terms and what the support bot claimed in chat, sealing `policy-snapshot.txt` inside the ZIP.
+5. **How does LiveChatLens protect consumers using AI browser agents?** Its Prompt-Injection Guard scans visible and hidden zero-opacity DOM text for agent-hijacking instructions, while Mandate Guard enforces user red lines and flags if a forbidden offer is accepted.
+6. **What is a store-credit trap?** Merchants often promise a "full refund" that is restricted to non-cash store credit, merchandise credit, or future travel eCredit. LiveChatLens tags these as `store_credit_only` and documents the substitution.
+7. **Why doesn't LiveChatLens guess AI from writing style?** Style classifiers falsely flag human agents and ESL writers. LiveChatLens relies strictly on observable UI/DOM/conversation evidence and maintains a 0% human false-positive rate.
+8. **Which US card issuers are supported?** Chase (1,000 chars), American Express (750 chars), Citi (1,000 chars), Capital One (800 chars), and Generic US (1,500 chars).
+9. **What is inside the Sealed Evidence ZIP?** `chargeback-evidence.pdf`, `chargeback-report.html`, `chargeback-narrative.txt`, `regulatory-complaint-pack.txt`, `evidence-receipt.md`, `receipt.json`, `copilot-report.json`, optional `promise-locks.json`, `policy-snapshot.txt`, `screenshot.png`, `timestamp.tsr`, and `manifest.json`.
+10. **How does optional RFC 3161 timestamping preserve privacy?** Only the 32-byte SHA-256 hash — zero chat text — is sent to a public Time Stamping Authority (e.g., FreeTSA) to obtain a signed `timestamp.tsr` token.
+11. **Which live-chat widgets are supported?** Salesforce Agentforce (Shadow DOM), Intercom Fin, Zendesk Messaging, Ada, Sierra, Gorgias, Crisp, Tidio, and a structural heuristic fallback (`adapter-heuristic-v1`).
+12. **How can US engineering teams test for California AB 1609?** Add `action.yml` or run `livechatlens ab1609` in CI to check disclosure, non-impersonation, and human-routing duties before January 1, 2027.
+13. **How do Support Chat Wrapped 2026 and the 2027 AB 1609 Transparency Index protect privacy?** Both operate strictly on structured zero-transcript counters (merchant hostname, disclosure timing, human-request counts, dark-pattern codes, receipt SHA-256) with zero raw chat text or PII.
+14. **Is LiveChatLens legal advice?** No. It provides observational documentation and structured templates for personal record-keeping, dispute preparation, and QA compliance testing.

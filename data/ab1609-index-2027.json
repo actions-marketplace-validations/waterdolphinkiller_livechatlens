@@ -1,0 +1,67 @@
+{
+  "indexVersion": "1.0.0",
+  "title": "2027 US Live-Chat AI Transparency Index (CA AB 1609)",
+  "effectiveDate": "2027-01-01",
+  "privacyGuarantee": "Zero raw chat transcripts, zero PII. Every entry stores structured observational counters plus a locally verifiable receiptSha256.",
+  "protocol": "docs/AB1609_TRANSPARENCY_INDEX_PROTOCOL.md",
+  "entries": [
+    {
+      "merchant": "intercom.com",
+      "sector": "Support Platform / B2B SaaS",
+      "auditedOn": "2026-12-04",
+      "platformId": "intercom",
+      "verdict": "AI_DISCLOSED",
+      "transparencyStatus": "disclosed_first_turn",
+      "disclosedFirstTurn": true,
+      "handoffRequests": 2,
+      "routedToHuman": false,
+      "darkPatternCodes": [
+        "HANDOFF_LOOP_FRICTION"
+      ],
+      "receiptSha256": "81f2450868c7ad39bf119768749649d3eaeaeeba0b4dfc2b188b2ff2ee9cca4b"
+    },
+    {
+      "merchant": "zendesk.com",
+      "sector": "Support Platform / B2B SaaS",
+      "auditedOn": "2026-12-04",
+      "platformId": "zendesk",
+      "verdict": "AI_DISCLOSED",
+      "transparencyStatus": "disclosed_first_turn",
+      "disclosedFirstTurn": true,
+      "handoffRequests": 2,
+      "routedToHuman": false,
+      "darkPatternCodes": [
+        "HANDOFF_LOOP_FRICTION"
+      ],
+      "receiptSha256": "393735a03a26b30afb073b19a2d40a19d0d095002300a1c891ef56c113aa282b"
+    },
+    {
+      "merchant": "gorgias.com",
+      "sector": "Support Platform / B2B SaaS",
+      "auditedOn": "2026-12-04",
+      "platformId": "gorgias",
+      "verdict": "AUTOMATION_LIKELY",
+      "transparencyStatus": "not_applicable",
+      "disclosedFirstTurn": false,
+      "handoffRequests": 2,
+      "routedToHuman": false,
+      "darkPatternCodes": [
+        "HANDOFF_LOOP_FRICTION"
+      ],
+      "receiptSha256": "e8d45fb5b7a239bb0d415778d994f268fe45a833200a5d1f0d874866f2d9c733"
+    },
+    {
+      "merchant": "crisp.chat",
+      "sector": "Support Platform / B2B SaaS",
+      "auditedOn": "2026-12-04",
+      "platformId": "crisp",
+      "verdict": "HUMAN_HANDOFF_OBSERVED",
+      "transparencyStatus": "not_applicable",
+      "disclosedFirstTurn": false,
+      "handoffRequests": 1,
+      "routedToHuman": true,
+      "darkPatternCodes": [],
+      "receiptSha256": "719e63e54473eaff60c5ef0152d4dbea68ea9660b2e9d4287c835b64e2425bde"
+    }
+  ]
+}

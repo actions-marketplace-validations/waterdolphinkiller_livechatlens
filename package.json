@@ -1,6 +1,6 @@
 {
   "name": "live-chat-ai-detector",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "description": "LiveChatLens — Open-source live-chat AI transparency, automation, human handoff, and consumer evidence inspector.",
   "license": "Apache-2.0",
