@@ -1,6 +1,6 @@
 {
   "name": "live-chat-ai-detector",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "description": "LiveChatLens — Open-source live-chat AI transparency, automation, human handoff, and consumer evidence inspector.",
   "license": "Apache-2.0",
@@ -20,6 +20,8 @@
     "eval:us-corpora:live": "node scripts/build-offline.mjs && node scripts/eval-us-corpora.mjs --live --limit 100",
     "redteam:coop": "node scripts/build-offline.mjs && node scripts/redteam-coop-agents.mjs",
     "fuzz": "node scripts/build-offline.mjs && node scripts/fuzz-agents.mjs",
+    "eval": "node scripts/build-offline.mjs && node scripts/eval-accuracy.mjs",
+    "eval:check": "node scripts/build-offline.mjs && node scripts/eval-accuracy.mjs --check eval/baseline.json",
     "test:extension-dom": "node scripts/build-offline.mjs && node scripts/test-extension-dom.mjs"
   },
   "engines": {

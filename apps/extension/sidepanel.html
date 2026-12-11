@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LiveChatLens v2.0 US â€” Inspector</title>
+  <title>LiveChatLens v2.2 US — Copilot &amp; Inspector</title>
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
@@ -29,7 +29,7 @@
       background: rgba(30, 41, 59, 0.9);
       color: #e2e8f0;
       border-radius: 10px;
-      padding: 6px 10px;
+      padding: 5px 10px;
       font-size: 11.5px;
       cursor: pointer;
     }
@@ -37,7 +37,7 @@
     .btn-emerald { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.42); color: #6ee7b7; }
     .btn-amber { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
     .btn-danger { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.35); color: #fda4af; }
-    select {
+    select, input[type="number"] {
       background: #0f172a;
       color: #e2e8f0;
       border: 1px solid rgba(148, 163, 184, 0.3);
@@ -55,6 +55,9 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
       color: #7dd3fc;
     }
+    .badge-ok { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+    .badge-warn { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    .badge-crit { background: rgba(244, 63, 94, 0.22); border-color: rgba(244, 63, 94, 0.55); color: #fda4af; }
     .muted { color: #94a3b8; font-size: 11px; }
     .alert-box {
       background: rgba(244, 63, 94, 0.10);
@@ -77,8 +80,65 @@
       padding: 9px;
       margin-top: 8px;
     }
+    .info-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 10px;
+      padding: 9px;
+      margin-top: 8px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .check-row:last-child { border-bottom: none; }
+    .mandate-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .mandate-grid label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .bingo-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .bingo-cell {
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 6px;
+      padding: 4px 3px;
+      font-size: 9.5px;
+      line-height: 1.2;
+      text-align: center;
+      color: #94a3b8;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bingo-cell.hit {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #a7f3d0;
+      font-weight: 600;
+    }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; word-break: break-all; }
     .hidden { display: none; }
+    details summary { cursor: pointer; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; font-weight: 700; }
     h1 { margin: 0; font-size: 14px; font-weight: 600; }
     h2 { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; }
   </style>
@@ -87,8 +147,8 @@
   <div class="card">
     <div class="row">
       <div>
-        <h1>LiveChatLens v2.0 US</h1>
-        <div class="muted">100% Local Â· Shadow DOM Â· Heuristic Fallback</div>
+        <h1>LiveChatLens v2.2 US</h1>
+        <div class="muted">100% Local &middot; Read-Only Copilot &middot; Zero Uploads</div>
       </div>
       <span id="statusPill" class="badge">Ready</span>
     </div>
@@ -97,10 +157,25 @@
       <button id="pauseBtn" class="btn" type="button">Pause</button>
       <button id="clearBtn" class="btn btn-danger" type="button">Clear</button>
     </div>
+    <div class="row" style="margin-top: 8px;">
+      <span id="runaroundBadge" class="badge">Runaround: 0/100</span>
+      <span id="timeCostBadge" class="muted">Time cost: $0.00 (0m)</span>
+    </div>
+    <div id="merchantMemoryBox" class="info-box hidden"></div>
     <div id="iframeUnlockBox" class="alert-box hidden">
       <div style="margin-bottom: 6px;">Third-party chat widget detected inside a cross-origin iframe.</div>
       <button id="unlockIframeBtn" class="btn btn-amber" type="button">Grant Access to Chat Widget</button>
     </div>
+  </div>
+
+  <!-- A1: Exit Guard -->
+  <div id="exitGuardCard" class="card">
+    <div class="row">
+      <h2 style="margin: 0;">Exit Guard &middot; Before You Close</h2>
+      <span id="exitUrgencyBadge" class="badge badge-ok">OK</span>
+    </div>
+    <div id="exitSummary" class="muted" style="margin-top: 6px;">Nothing at stake yet — activates when a promise, loop, or dark pattern appears.</div>
+    <div id="exitItemsContainer" style="margin-top: 6px;"></div>
   </div>
 
   <div class="card">
@@ -109,9 +184,51 @@
       <span id="verdictBadge" class="badge">INCONCLUSIVE</span>
       <span id="coverageBadge" class="muted">coverage: idle</span>
     </div>
-    <p id="summaryText" style="margin: 8px 0 4px;">Click â€œInspect Active Tabâ€ to analyze the visible customer-support chat on this page.</p>
-    <div id="transparencyLine" class="muted">Transparency Audit: â€”</div>
+    <p id="summaryText" style="margin: 8px 0 4px;">Click &ldquo;Inspect Active Tab&rdquo; to analyze the visible customer-support chat on this page.</p>
+    <div id="transparencyLine" class="muted">Transparency Audit: &mdash;</div>
     <div id="darkPatternContainer"></div>
+  </div>
+
+  <!-- C1 + C2: Agent Guard & Consumer Red Lines -->
+  <div class="card">
+    <div class="row">
+      <h2 style="margin: 0;">Agent Guard &amp; Consumer Red Lines</h2>
+      <span id="mandateBadge" class="badge">Active</span>
+    </div>
+    <div class="mandate-grid">
+      <label><input type="checkbox" id="redNoStoreCredit" checked /> No store credit</label>
+      <label><input type="checkbox" id="redOrigPayment" checked /> Refund to orig card</label>
+      <label><input type="checkbox" id="redNoFees" checked /> No extra fees</label>
+      <label><input type="checkbox" id="redNoNewSub" /> No new subscription</label>
+    </div>
+    <div id="injectionContainer"></div>
+    <div id="mandateContainer" class="muted" style="margin-top: 6px;">All active consumer red lines intact.</div>
+  </div>
+
+  <!-- A2 + A3: Promise Locks & Escape Route -->
+  <div class="card">
+    <h2>Promise Locks &amp; Human Escape Route</h2>
+    <div id="promiseLockContainer" class="muted">No commitments locked yet.</div>
+    <div id="escapeRouteContainer" style="margin-top: 8px;"></div>
+  </div>
+
+  <!-- A4: Policy Snapshot & Policy Diff -->
+  <div class="card">
+    <div class="row">
+      <h2 style="margin: 0;">Policy Diff &middot; Policy Time Machine</h2>
+      <span id="policyBadge" class="badge">No Snapshot</span>
+    </div>
+    <div class="row" style="margin-top: 8px;">
+      <button id="capturePolicyBtn" class="btn btn-emerald" type="button">Capture Active Tab as Policy</button>
+      <button id="clearPolicyBtn" class="btn" type="button">Clear Policy</button>
+    </div>
+    <div id="policyContainer" class="muted" style="margin-top: 6px;">Open the merchant&rsquo;s Returns / Refund Policy tab and click Capture to diff chat claims against official policy terms.</div>
+  </div>
+
+  <div class="card">
+    <h2>Commitment Risks &amp; Consumer Prompts</h2>
+    <div id="commitmentContainer" class="muted">No refund, pricing, or auto-renewal commitments flagged.</div>
+    <div id="defenseContainer"></div>
   </div>
 
   <div class="card">
@@ -119,10 +236,46 @@
     <div id="evidenceContainer" class="muted">No observable evidence yet.</div>
   </div>
 
+  <!-- D2 + B1 + D1 + D5: Bot Bingo, Deadlines & Support Wrapped 2026 -->
   <div class="card">
-    <h2>Commitment Risks &amp; Consumer Prompts</h2>
-    <div id="commitmentContainer" class="muted">No refund, pricing, or auto-renewal commitments flagged.</div>
-    <div id="defenseContainer"></div>
+    <details>
+      <summary id="wrappedToggle">Bot Bingo, Deadlines &amp; Support Wrapped 2026</summary>
+      <div style="margin-top: 10px;">
+        <div class="row">
+          <strong style="font-size: 11.5px;">Bot Bingo (5&times;5)</strong>
+          <span id="bingoStats" class="mono muted">0/25 &middot; 0 lines</span>
+        </div>
+        <div id="bingoGrid" class="bingo-grid"></div>
+
+        <div style="margin-top: 12px;">
+          <strong style="font-size: 11.5px;">Follow-Up Deadlines</strong>
+          <div id="deadlinesContainer" class="muted" style="margin-top: 4px;">No deadlines calculated yet.</div>
+        </div>
+
+        <div style="margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(148,163,184,0.16);">
+          <div class="row" style="margin-bottom: 6px;">
+            <strong style="font-size: 11.5px;">Local Digest &amp; Support Wrapped 2026</strong>
+            <span class="muted">Zero transcript text saved</span>
+          </div>
+          <div class="row" style="margin-bottom: 6px;">
+            <select id="outcomeSelect" aria-label="Session Outcome">
+              <option value="pending">Pending</option>
+              <option value="resolved_refund">Refund Won</option>
+              <option value="resolved_credit">Store Credit</option>
+              <option value="denied">Denied</option>
+            </select>
+            <label class="muted">Recovered $ <input id="recoveredInput" type="number" min="0" step="1" value="0" style="width: 68px;" /></label>
+            <label class="muted">$/hr <input id="hourlyRateInput" type="number" min="5" step="5" value="35" style="width: 56px;" /></label>
+          </div>
+          <div class="row" style="margin-bottom: 8px;">
+            <button id="saveDigestBtn" class="btn btn-emerald" type="button">Save Zero-Text Digest</button>
+            <button id="downloadWrappedBtn" class="btn btn-primary" type="button">Download Wrapped 2026 SVG</button>
+            <button id="copyIndexEntryBtn" class="btn btn-amber" type="button">Copy AB 1609 Index JSON</button>
+          </div>
+          <div id="wrappedSummary" class="muted">No local 2026 digests saved yet.</div>
+        </div>
+      </div>
+    </details>
   </div>
 
   <div class="card">
@@ -144,8 +297,8 @@
       <button id="copyAb1609Btn" class="btn btn-amber" type="button">Copy CA AB 1609</button>
     </div>
 
-    <div class="muted">Transcript SHA-256: <span id="hashText" class="mono">â€”</span></div>
-    <div id="combinedHashRow" class="muted hidden" style="margin-top: 4px;">Combined SHA-256 (Text+PNG): <span id="combinedHashText" class="mono">â€”</span></div>
+    <div class="muted">Transcript SHA-256: <span id="hashText" class="mono">&mdash;</span></div>
+    <div id="combinedHashRow" class="muted hidden" style="margin-top: 4px;">Combined SHA-256 (Text+PNG): <span id="combinedHashText" class="mono">&mdash;</span></div>
     <div id="tsaStatusLine" class="muted" style="margin-top: 4px;">RFC 3161 TSA Anchor: Not anchored (optional)</div>
 
     <div class="row" style="margin-top: 8px;">
@@ -157,10 +310,9 @@
     </div>
   </div>
 
-  <div class="muted" style="text-align:center; padding: 4px 0 8px;">100% Local Â· <a href="https://livechatlens.dev/#guide-and-faq" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;">US Chargeback Guide &amp; FAQ</a></div>
+  <div class="muted" style="text-align:center; padding: 4px 0 8px;">100% Local &middot; Read-Only &middot; <a href="https://livechatlens.pages.dev/#faq" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;">US Chargeback Guide &amp; FAQ</a></div>
 
   <script src="core-bundle.js"></script>
   <script src="sidepanel.js"></script>
 </body>
 </html>
-

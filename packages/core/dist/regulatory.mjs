@@ -112,7 +112,7 @@ export function buildRegulatoryComplaintPacket(
 
   const referencedStatutes = [
     "California B.O.T. Act (Bus. & Prof. Code § 17941 / SB 1001) — AI bot disclosure in commercial transactions",
-    "California AB 1609 (effective Jan 1, 2027) — Clear AI chatbot disclosure and route to a human representative",
+    "California AB 1609 (effective Jan 1, 2027, as reported) — chatbot disclosure, no bot posing as a human, and a route to a live person; covers businesses with over $500M gross annual revenue; enforced by public prosecutors only (no private right of action)",
     "Utah Code § 13-77-103 — Consumer-facing GenAI disclosure requirements",
     "Maine 10 M.R.S. § 1500-DD (LD 1727) — Clear and conspicuous AI chatbot disclosure",
     "FTC Act Section 5 (15 U.S.C. § 45) — Unfair or deceptive acts or practices",

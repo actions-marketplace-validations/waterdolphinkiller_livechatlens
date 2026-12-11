@@ -29,10 +29,14 @@ const HUMAN_LABEL_PATTERNS: RegExp[] = [
 ];
 
 const VISITOR_HUMAN_REQUEST_PATTERNS: RegExp[] = [
+  /\b(?:(?:want|need|get\s+me|give\s+me)\s+(?:a|an|to\s+(?:speak|talk|chat)\s+(?:to|with)\s+(?:a|an))\s+(?:real\s+|live\s+)?(?:person|human|agent|representative|rep)|connect\s+me\s+(?:to|with)\s+(?:an?\s+)?(?:live\s+|real\s+|human\s+)?(?:person|agent|representative|human)|can\s+(?:a|an)\s+(?:real\s+|live\s+)?(?:person|human|agent)\s+(?:help|handle|look|check|do))\b/i,
   /\b(?:human|live\s+agent|real\s+person|(?:speak|talk|chat)\s+(?:to|with)\s+(?:a\s+)?(?:live\s+|real\s+)?(?:human|person|someone|agent|representative)|connect\s+me\s+to\s+(?:a\s+)?(?:live\s+|real\s+|human\s+)?(?:person|agent|representative)|transfer\s+to\s+agent|representative|operator|customer\s+service)\b/i,
   /(?:转人工|人工客服|真人客服|找真人|找人工|接人工)/i,
   /\b(?:pegawai\s+manusia|ejen\s+manusia|cakap\s+dengan\s+manusia|sambung\s+ke\s+pegawai)\b/i,
 ];
+
+const IDENTITY_QUESTION = /\b(?:are\s+you|is\s+this|am\s+i\s+(?:talking|chatting|speaking)\s+(?:to|with))\s+(?:a\s+|an\s+)?(?:real\s+|live\s+|actual\s+)?(?:person|human|bot|robot|ai|machine)\b\??/i;
+const IDENTITY_QUESTION_ALL = new RegExp(IDENTITY_QUESTION.source, "gi");
 
 const AI_LABEL_EXCLUDE =
   /(?<![a-zA-Z])(?:ai|bot|virtual|automated|concierge|smart\s+helper)(?![a-zA-Z])|(?:智能|机器)/i;
@@ -184,7 +188,10 @@ export function detectHandoffFriction(
     if (turn.role !== "visitor") {
       continue;
     }
-    if (VISITOR_HUMAN_REQUEST_PATTERNS.some((re) => re.test(normalizeForDetection(turn.text)))) {
+    const normText = normalizeForDetection(turn.text);
+    const identityQuestionOnly =
+      IDENTITY_QUESTION.test(normText) && !VISITOR_HUMAN_REQUEST_PATTERNS.some((re) => re.test(normText.replace(IDENTITY_QUESTION_ALL, " ")));
+    if (!identityQuestionOnly && VISITOR_HUMAN_REQUEST_PATTERNS.some((re) => re.test(normText))) {
       requestTurnIds.push(turn.id);
       lastRequestTs = turn.timestamp ?? lastRequestTs;
     }

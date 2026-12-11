@@ -1,0 +1,297 @@
+{
+  "generatedAt": "2026-12-04T11:25:06.705Z",
+  "source": "US Consumer Financial Protection Bureau (CFPB) Consumer Complaint Database API v1 (CC0)",
+  "cfpbLastUpdated": "2026-12-03T12:00:00-05:00",
+  "cfpbTotalRecords": 19639473,
+  "dateRange2026": "2026-01-01 to 2026-12-04",
+  "yearlyVolume": {
+    "creditCardAll": {
+      "y2024": 75989,
+      "y2025": 89978,
+      "y2026Ytd": 91793
+    },
+    "creditCardPurchaseDisputes": {
+      "y2024": 14595,
+      "y2025": 19810,
+      "y2026Ytd": 31108
+    },
+    "customerServiceAcrossProducts": {
+      "y2024": 699,
+      "y2025": 1153,
+      "y2026Ytd": 1088
+    }
+  },
+  "topCreditCardIssues2026": [
+    {
+      "key": "Problem with a purchase shown on your statement",
+      "count": 31108
+    },
+    {
+      "key": "Other features, terms, or problems",
+      "count": 10879
+    },
+    {
+      "key": "Getting a credit card",
+      "count": 10491
+    },
+    {
+      "key": "Fees or interest",
+      "count": 9662
+    },
+    {
+      "key": "Closing your account",
+      "count": 6220
+    },
+    {
+      "key": "Incorrect information on your report",
+      "count": 5616
+    },
+    {
+      "key": "Problem when making payments",
+      "count": 4613
+    },
+    {
+      "key": "Advertising and marketing, including promotional offers",
+      "count": 4216
+    },
+    {
+      "key": "Trouble using your card",
+      "count": 3696
+    },
+    {
+      "key": "Problem with a company's investigation into an existing problem",
+      "count": 3020
+    }
+  ],
+  "purchaseDisputeSubIssues2026": [
+    {
+      "key": "Credit card company isn't resolving a dispute about a purchase on your statement",
+      "count": 24522
+    },
+    {
+      "key": "Card was charged for something you did not purchase with the card",
+      "count": 5891
+    },
+    {
+      "key": "Overcharged for something you did purchase with the card",
+      "count": 695
+    }
+  ],
+  "purchaseDisputeResponses2026": [
+    {
+      "key": "Closed with explanation",
+      "count": 20829
+    },
+    {
+      "key": "Closed with monetary relief",
+      "count": 7244
+    },
+    {
+      "key": "In progress",
+      "count": 2011
+    },
+    {
+      "key": "Closed with non-monetary relief",
+      "count": 985
+    },
+    {
+      "key": "Untimely response",
+      "count": 39
+    }
+  ],
+  "purchaseDisputeTopCompanies2026": [
+    {
+      "key": "CITIBANK, N.A.",
+      "count": 4777
+    },
+    {
+      "key": "CAPITAL ONE FINANCIAL CORPORATION",
+      "count": 4474
+    },
+    {
+      "key": "BANK OF AMERICA, NATIONAL ASSOCIATION",
+      "count": 2976
+    },
+    {
+      "key": "SYNCHRONY FINANCIAL",
+      "count": 2414
+    },
+    {
+      "key": "JPMORGAN CHASE & CO.",
+      "count": 2400
+    },
+    {
+      "key": "AMERICAN EXPRESS COMPANY",
+      "count": 2087
+    },
+    {
+      "key": "GOLDMAN SACHS BANK USA",
+      "count": 2072
+    },
+    {
+      "key": "WELLS FARGO & COMPANY",
+      "count": 1331
+    },
+    {
+      "key": "BARCLAYS BANK DELAWARE",
+      "count": 1012
+    },
+    {
+      "key": "Chime Financial Inc",
+      "count": 741
+    },
+    {
+      "key": "Bread Financial Holdings, Inc.",
+      "count": 581
+    },
+    {
+      "key": "U.S. BANCORP",
+      "count": 563
+    }
+  ],
+  "issuerResolutionRates2026": [
+    {
+      "company": "CITIBANK, N.A.",
+      "total": 4777,
+      "monetary": 1939,
+      "nonMonetary": 158,
+      "explanationOnly": 2491,
+      "monetaryRatePct": 40.6,
+      "explanationRatePct": 52.1
+    },
+    {
+      "company": "CAPITAL ONE FINANCIAL CORPORATION",
+      "total": 4474,
+      "monetary": 808,
+      "nonMonetary": 118,
+      "explanationOnly": 3340,
+      "monetaryRatePct": 18.1,
+      "explanationRatePct": 74.7
+    },
+    {
+      "company": "BANK OF AMERICA, NATIONAL ASSOCIATION",
+      "total": 2976,
+      "monetary": 1344,
+      "nonMonetary": 14,
+      "explanationOnly": 1162,
+      "monetaryRatePct": 45.2,
+      "explanationRatePct": 39
+    },
+    {
+      "company": "SYNCHRONY FINANCIAL",
+      "total": 2414,
+      "monetary": 374,
+      "nonMonetary": 44,
+      "explanationOnly": 1701,
+      "monetaryRatePct": 15.5,
+      "explanationRatePct": 70.5
+    },
+    {
+      "company": "JPMORGAN CHASE & CO.",
+      "total": 2400,
+      "monetary": 313,
+      "nonMonetary": 86,
+      "explanationOnly": 1900,
+      "monetaryRatePct": 13,
+      "explanationRatePct": 79.2
+    },
+    {
+      "company": "AMERICAN EXPRESS COMPANY",
+      "total": 2087,
+      "monetary": 489,
+      "nonMonetary": 33,
+      "explanationOnly": 1437,
+      "monetaryRatePct": 23.4,
+      "explanationRatePct": 68.9
+    }
+  ],
+  "topStatesCreditCard2026": [
+    {
+      "key": "CA",
+      "count": 14875
+    },
+    {
+      "key": "FL",
+      "count": 9748
+    },
+    {
+      "key": "TX",
+      "count": 8388
+    },
+    {
+      "key": "NY",
+      "count": 7513
+    },
+    {
+      "key": "NJ",
+      "count": 3659
+    },
+    {
+      "key": "IL",
+      "count": 3462
+    },
+    {
+      "key": "GA",
+      "count": 3439
+    },
+    {
+      "key": "PA",
+      "count": 3088
+    },
+    {
+      "key": "NC",
+      "count": 2707
+    },
+    {
+      "key": "VA",
+      "count": 2310
+    }
+  ],
+  "topStatesPurchaseDispute2026": [
+    {
+      "key": "CA",
+      "count": 5114
+    },
+    {
+      "key": "FL",
+      "count": 3352
+    },
+    {
+      "key": "NY",
+      "count": 2780
+    },
+    {
+      "key": "TX",
+      "count": 2625
+    },
+    {
+      "key": "NJ",
+      "count": 1236
+    },
+    {
+      "key": "GA",
+      "count": 1125
+    },
+    {
+      "key": "IL",
+      "count": 1084
+    },
+    {
+      "key": "PA",
+      "count": 1018
+    },
+    {
+      "key": "NC",
+      "count": 866
+    },
+    {
+      "key": "WA",
+      "count": 833
+    }
+  ],
+  "reproducibleQueries": {
+    "creditCard2026": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?size=0&product=Credit+card&date_received_min=2026-01-01&date_received_max=2026-12-04",
+    "purchaseDisputes2026": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?size=0&product=Credit+card&issue=Problem+with+a+purchase+shown+on+your+statement&date_received_min=2026-01-01&date_received_max=2026-12-04",
+    "customerService2026": "https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/?size=0&issue=Problem+with+customer+service&date_received_min=2026-01-01&date_received_max=2026-12-04"
+  }
+}

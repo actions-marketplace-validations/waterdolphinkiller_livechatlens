@@ -4,6 +4,9 @@ import { createRedactedExcerpt, normalizeForDetection } from "../sanitizer.mjs";
 // Strictly require self-identification or interaction-framing so human agents
 // discussing an "AI assistant" product feature or bot error are never falsely flagged.
 const AI_DISCLOSURE_PATTERNS = [
+  // Self-introductions with a name, brand or extra word: "I'm Sam, an AI assistant", "I'm Northpoint Bank's automated assistant".
+  // A speaker describing a product ("this is our AI assistant feature") is not a disclosure.
+  /\b(?:i am|i'm|you(?:'re| are) (?:chatting|speaking|talking) with)\s+(?:\w+,\s+)?(?:(?:an?|your|our|the|(?:\w+\s+)?\w+'s)\s+)?(?:\w+\s+)?(?:ai|artificial intelligence|virtual|automated|digital)\s+(?:\w+\s+)?(?:assistant|agent|bot|chatbot|concierge|helper)\b(?!\s+(?:feature|tool|bug|error|issue|product|setting|option|update|beta|transfer|handoff))/i,
   /\b(?:i am|i'm|you(?:'re| are) (?:chatting|speaking|talking) with)\s+(?:(?:an?|your|our)\s+)?(?:(?:ai|artificial intelligence|virtual|automated)\s+){1,2}(?:support\s+)?(?:assistant|agent|bot|chatbot|concierge|helper)\b/i,
   /\b(?:this\s+(?:chat|conversation|support|assistant|bot|reply|response)|chat|support|replies?|responses?|i\s+am|i'm|we(?:'re|\s+are))\b.{0,28}\b(?:powered\s+by|generated\s+by|answered\s+by)\s+(?:(?:an?|our)\s+)?(?:ai|generative\s+ai|llm|artificial\s+intelligence)\b/i,
   /^(?:powered|generated|answered)\s+by\s+(?:(?:an?|our)\s+)?(?:ai|generative\s+ai|llm|artificial\s+intelligence)\b/i,
@@ -14,7 +17,8 @@ const AI_DISCLOSURE_PATTERNS = [
 ];
 
 const AI_LABEL_PATTERNS = [
-  /(?<![a-zA-Z])(?:ai\s*assistant|ai\s*agent|ai\s*bot|virtual\s*assistant|digital\s*concierge|smart\s*helper|fin\s*ai|ai\s*support)\b/i,
+  /(?<![a-zA-Z])(?:ai\s*assistant|ai\s*agent|ai\s*bot|virtual\s*assistant|digital\s*assistant|automated\s*assistant|digital\s*concierge|smart\s*helper|fin\s*ai|ai\s*support)\b/i,
+  /\((?:ai|bot|automated)\)/i,
   /(?:AI\s*客服|AI\s*助手|智能客服|智能助手|智能小管家|Pembantu\s*AI|Pembantu\s*Digital)/i,
 ];
 

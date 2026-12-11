@@ -317,6 +317,9 @@ function parseTranscriptText(
 // Strictly require self-identification or interaction-framing so human agents
 // discussing an "AI assistant" product feature or bot error are never falsely flagged.
 const AI_DISCLOSURE_PATTERNS = [
+  // Self-introductions with a name, brand or extra word: "I'm Sam, an AI assistant", "I'm Northpoint Bank's automated assistant".
+  // A speaker describing a product ("this is our AI assistant feature") is not a disclosure.
+  /\b(?:i am|i'm|you(?:'re| are) (?:chatting|speaking|talking) with)\s+(?:\w+,\s+)?(?:(?:an?|your|our|the|(?:\w+\s+)?\w+'s)\s+)?(?:\w+\s+)?(?:ai|artificial intelligence|virtual|automated|digital)\s+(?:\w+\s+)?(?:assistant|agent|bot|chatbot|concierge|helper)\b(?!\s+(?:feature|tool|bug|error|issue|product|setting|option|update|beta|transfer|handoff))/i,
   /\b(?:i am|i'm|you(?:'re| are) (?:chatting|speaking|talking) with)\s+(?:(?:an?|your|our)\s+)?(?:(?:ai|artificial intelligence|virtual|automated)\s+){1,2}(?:support\s+)?(?:assistant|agent|bot|chatbot|concierge|helper)\b/i,
   /\b(?:this\s+(?:chat|conversation|support|assistant|bot|reply|response)|chat|support|replies?|responses?|i\s+am|i'm|we(?:'re|\s+are))\b.{0,28}\b(?:powered\s+by|generated\s+by|answered\s+by)\s+(?:(?:an?|our)\s+)?(?:ai|generative\s+ai|llm|artificial\s+intelligence)\b/i,
   /^(?:powered|generated|answered)\s+by\s+(?:(?:an?|our)\s+)?(?:ai|generative\s+ai|llm|artificial\s+intelligence)\b/i,
@@ -327,7 +330,8 @@ const AI_DISCLOSURE_PATTERNS = [
 ];
 
 const AI_LABEL_PATTERNS = [
-  /(?<![a-zA-Z])(?:ai\s*assistant|ai\s*agent|ai\s*bot|virtual\s*assistant|digital\s*concierge|smart\s*helper|fin\s*ai|ai\s*support)\b/i,
+  /(?<![a-zA-Z])(?:ai\s*assistant|ai\s*agent|ai\s*bot|virtual\s*assistant|digital\s*assistant|automated\s*assistant|digital\s*concierge|smart\s*helper|fin\s*ai|ai\s*support)\b/i,
+  /\((?:ai|bot|automated)\)/i,
   /(?:AI\s*客服|AI\s*助手|智能客服|智能助手|智能小管家|Pembantu\s*AI|Pembantu\s*Digital)/i,
 ];
 
@@ -678,10 +682,14 @@ const HUMAN_LABEL_PATTERNS = [
 ];
 
 const VISITOR_HUMAN_REQUEST_PATTERNS = [
+  /\b(?:(?:want|need|get\s+me|give\s+me)\s+(?:a|an|to\s+(?:speak|talk|chat)\s+(?:to|with)\s+(?:a|an))\s+(?:real\s+|live\s+)?(?:person|human|agent|representative|rep)|connect\s+me\s+(?:to|with)\s+(?:an?\s+)?(?:live\s+|real\s+|human\s+)?(?:person|agent|representative|human)|can\s+(?:a|an)\s+(?:real\s+|live\s+)?(?:person|human|agent)\s+(?:help|handle|look|check|do))\b/i,
   /\b(?:human|live\s+agent|real\s+person|(?:speak|talk|chat)\s+(?:to|with)\s+(?:a\s+)?(?:live\s+|real\s+)?(?:human|person|someone|agent|representative)|connect\s+me\s+to\s+(?:a\s+)?(?:live\s+|real\s+|human\s+)?(?:person|agent|representative)|transfer\s+to\s+agent|representative|operator|customer\s+service)\b/i,
   /(?:转人工|人工客服|真人客服|找真人|找人工|接人工)/i,
   /\b(?:pegawai\s+manusia|ejen\s+manusia|cakap\s+dengan\s+manusia|sambung\s+ke\s+pegawai)\b/i,
 ];
+
+const IDENTITY_QUESTION = /\b(?:are\s+you|is\s+this|am\s+i\s+(?:talking|chatting|speaking)\s+(?:to|with))\s+(?:a\s+|an\s+)?(?:real\s+|live\s+|actual\s+)?(?:person|human|bot|robot|ai|machine)\b\??/i;
+const IDENTITY_QUESTION_ALL = new RegExp(IDENTITY_QUESTION.source, "gi");
 
 const AI_LABEL_EXCLUDE =
   /(?<![a-zA-Z])(?:ai|bot|virtual|automated|concierge|smart\s+helper)(?![a-zA-Z])|(?:智能|机器)/i;
@@ -823,7 +831,10 @@ function detectHandoffFriction(
     if (turn.role !== "visitor") {
       continue;
     }
-    if (VISITOR_HUMAN_REQUEST_PATTERNS.some((re) => re.test(normalizeForDetection(turn.text)))) {
+    const normText = normalizeForDetection(turn.text);
+    const identityQuestionOnly =
+      IDENTITY_QUESTION.test(normText) && !VISITOR_HUMAN_REQUEST_PATTERNS.some((re) => re.test(normText.replace(IDENTITY_QUESTION_ALL, " ")));
+    if (!identityQuestionOnly && VISITOR_HUMAN_REQUEST_PATTERNS.some((re) => re.test(normText))) {
       requestTurnIds.push(turn.id);
       lastRequestTs = turn.timestamp ?? lastRequestTs;
     }
@@ -1298,14 +1309,6 @@ function buildDefensePrompts(
 
 
 // --- packages/core/dist/fusion.mjs ---
-
-
-
-
-
-
-
-
 
 const AI_LABEL_HINT =
   /(?<![a-zA-Z])(?:ai|bot|virtual|automated|concierge|smart\s+helper)(?![a-zA-Z])|(?:智能|机器)/i;
@@ -2584,7 +2587,7 @@ function buildRegulatoryComplaintPacket(
 
   const referencedStatutes = [
     "California B.O.T. Act (Bus. & Prof. Code § 17941 / SB 1001) — AI bot disclosure in commercial transactions",
-    "California AB 1609 (effective Jan 1, 2027) — Clear AI chatbot disclosure and route to a human representative",
+    "California AB 1609 (effective Jan 1, 2027, as reported) — chatbot disclosure, no bot posing as a human, and a route to a live person; covers businesses with over $500M gross annual revenue; enforced by public prosecutors only (no private right of action)",
     "Utah Code § 13-77-103 — Consumer-facing GenAI disclosure requirements",
     "Maine 10 M.R.S. § 1500-DD (LD 1727) — Clear and conspicuous AI chatbot disclosure",
     "FTC Act Section 5 (15 U.S.C. § 45) — Unfair or deceptive acts or practices",
@@ -3022,9 +3025,6 @@ function verifyEvidenceReceipt(
 
 // --- packages/core/dist/zip.mjs ---
 
-
-
-
 // Precomputed CRC-32 table for standard ZIP archive headers
 const CRC_TABLE = new Uint32Array(256);
 for (let i = 0; i < 256; i++) {
@@ -3233,6 +3233,37 @@ function buildSealedEvidenceZip(
     });
   }
 
+  if (options.copilotReport) {
+    coreEntries.push({
+      name: "copilot-report.json",
+      data: encoder.encode(JSON.stringify(options.copilotReport, null, 2)),
+    });
+    if (options.copilotReport.promiseLocks.locks.length > 0) {
+      coreEntries.push({
+        name: "promise-locks.json",
+        data: encoder.encode(JSON.stringify(options.copilotReport.promiseLocks, null, 2)),
+      });
+    }
+  }
+
+  if (options.policySnapshot && options.policySnapshot.text) {
+    const snapHeader = [
+      `Captured Policy URL: ${options.copilotReport?.policy?.snapshotUrlRedacted ?? options.policySnapshot.url}`,
+      `Captured At (UTC): ${zipSafeIso(options.policySnapshot.capturedAt)}`,
+      options.copilotReport?.policy?.snapshotSha256
+        ? `Policy Snapshot SHA-256: ${options.copilotReport.policy.snapshotSha256}`
+        : "",
+      "---",
+      options.policySnapshot.text,
+    ]
+      .filter(Boolean)
+      .join("\n");
+    coreEntries.push({
+      name: "policy-snapshot.txt",
+      data: encoder.encode(snapHeader),
+    });
+  }
+
   const fileRecords = coreEntries.map((e) => ({
     file: e.name,
     bytes: e.data.length,
@@ -3267,6 +3298,1707 @@ function buildSealedEvidenceZip(
   ];
 
   return createZipBytes(finalEntries);
+}
+
+
+// --- packages/core/dist/copilot/util.mjs ---
+
+/**
+ * Shared helpers for the v2.2 Consumer Copilot layer.
+ * NOTE: every top-level identifier in the copilot modules is prefixed so the
+ * concatenated extension / playground bundle never collides with core names.
+ */
+
+const COPILOT_NEGATION_RE =
+  /(?:\b(?:no|not|never|cannot|can't|won't|wouldn't|don't|doesn't|do\s+not|does\s+not|unable\s+to|isn't|aren't|is\s+not|are\s+not)\b|(?:不能|无法|不提供|不可|不予|没有|不会))/i;
+
+const COPILOT_CLAUSE_BREAK_RE = /[.!?;。！？；\n]|\b(?:however|but|although)\b|(?:但是|不过)/gi;
+
+function copilotIsNegated(text, matchIndex){
+  const windowStart = Math.max(0, matchIndex - 64);
+  let prefix = text.slice(windowStart, matchIndex);
+  let lastBreakEnd = 0;
+  COPILOT_CLAUSE_BREAK_RE.lastIndex = 0;
+  let m = COPILOT_CLAUSE_BREAK_RE.exec(prefix);
+  while (m) {
+    lastBreakEnd = m.index + m[0].length;
+    m = COPILOT_CLAUSE_BREAK_RE.exec(prefix);
+  }
+  prefix = prefix.slice(lastBreakEnd);
+  return COPILOT_NEGATION_RE.test(prefix);
+}
+
+/** Returns the index of the first non-negated match of any pattern, or -1. */
+function copilotFindAffirmed(text, patterns){
+  for (const re of patterns) {
+    const flags = re.flags.includes("g") ? re.flags : `${re.flags}g`;
+    const rx = new RegExp(re.source, flags);
+    let m = rx.exec(text);
+    while (m) {
+      if (!copilotIsNegated(text, m.index)) {
+        return m.index;
+      }
+      if (m[0].length === 0) rx.lastIndex++;
+      m = rx.exec(text);
+    }
+  }
+  return -1;
+}
+
+function copilotIsResponder(turn){
+  return turn.role !== "visitor" && turn.role !== "system";
+}
+
+function copilotNorm(turn){
+  return normalizeForDetection(turn.text || "");
+}
+
+function copilotTurnTs(session, turn){
+  if (!turn) return session.startedAt;
+  return turn.timestamp ?? session.startedAt;
+}
+
+function copilotSessionSpan(session){
+  let first = Number.POSITIVE_INFINITY;
+  let last = Number.NEGATIVE_INFINITY;
+  for (const t of session.turns) {
+    const ts = t.timestamp ?? session.startedAt;
+    if (ts < first) first = ts;
+    if (ts > last) last = ts;
+  }
+  if (!Number.isFinite(first) || !Number.isFinite(last)) return 0;
+  return Math.max(0, last - first);
+}
+
+/** Lower-cased hostname without leading www., or "unknown". Never includes path/query. */
+function copilotMerchantFromUrl(url){
+  if (!url) return "unknown";
+  const m = /^[a-z][a-z0-9+.-]*:\/\/([^/?#:]+)/i.exec(url.trim());
+  if (!m || !m[1]) return "unknown";
+  return m[1].toLowerCase().replace(/^www\./, "");
+}
+
+function copilotSameSite(a, b){
+  if (a === "unknown" || b === "unknown") return false;
+  if (a === b) return true;
+  const pa = a.split(".");
+  const pb = b.split(".");
+  const baseA = pa.slice(-2).join(".");
+  const baseB = pb.slice(-2).join(".");
+  return baseA === baseB;
+}
+
+
+// --- packages/core/dist/copilot/exitguard.mjs ---
+
+/**
+ * A1 — Exit Guard.
+ * The most valuable evidence is usually lost in the last 10 seconds of a chat.
+ * Detects "the chat is about to close" signals and checks whether the consumer
+ * already holds the artefacts a bank / regulator will ask for.
+ */
+
+const EXIT_CLOSING_PATTERNS = [
+  /\b(?:is\s+there\s+anything\s+else\s+(?:i|we)\s+can|anything\s+else\s+(?:i|we)\s+can\s+(?:help|assist)|have\s+a\s+(?:great|good|nice|wonderful|lovely)\s+(?:day|evening|night|weekend)|thank(?:s|\s+you)\s+for\s+(?:contacting|chatting|reaching\s+out|your\s+patience\s+today)|this\s+(?:chat|conversation|session)\s+(?:will\s+)?(?:now\s+)?(?:be\s+)?(?:close|closed|end|ended|ending|expire)|(?:chat|conversation|session)\s+(?:has\s+)?(?:been\s+)?(?:ended|closed|resolved)|rate\s+(?:your|this|our)\s+(?:experience|conversation|chat|support)|how\s+(?:did\s+we\s+do|would\s+you\s+rate)|(?:take|complete)\s+(?:a|our)\s+(?:short\s+|quick\s+|brief\s+)?survey|marking\s+this\s+(?:case|ticket|chat)\s+(?:as\s+)?(?:resolved|closed))\b/i,
+  /(?:还有其他(?:问题|需要|可以帮)|还有什么(?:可以|能)帮|感谢您的(?:咨询|耐心|来访|联系)|会话已结束|对话已结束|本次服务已结束|请为本次服务评分|满意度调查)/,
+];
+
+const EXIT_CASE_REF_PATTERNS = [
+  /\b(?:case|ticket|reference|ref|confirmation|claim|incident|request|rma)\s*(?:number|no\.?|#|id)?\s*(?:is|:|#)?\s*#?\s*(?=[A-Z-]*\d)[A-Z0-9][A-Z0-9-]{3,}\b/i,
+  /(?:工单号|单号|案件编号|参考号|受理号|编号)\s*[:：为是]?\s*[A-Z0-9-]{4,}/i,
+];
+
+const EXIT_WRITTEN_PATTERNS = [
+  /\b(?:(?:sent|send|sending|emailed|email|e-mail)\s+(?:you\s+)?(?:a\s+|an\s+|the\s+)?(?:written\s+)?(?:confirmation|summary|copy|transcript|receipt)|confirmation\s+(?:email|e-mail)|you(?:'ll|\s+will)\s+(?:receive|get)\s+(?:a|an)\s+(?:confirmation|email|e-mail)|in\s+writing|written\s+confirmation)\b/i,
+  /(?:邮件确认|书面确认|确认邮件|发送.{0,6}邮件)/,
+];
+
+const EXIT_HUMAN_APPROVAL_PATTERNS = [
+  /\b(?:approved\s+by\s+(?:my\s+|a\s+|our\s+)?(?:supervisor|manager|specialist|team\s+lead)|(?:supervisor|manager|team\s+lead)\s+(?:has\s+)?(?:approved|confirmed|signed\s+off)|human\s+(?:agent|specialist|team\s+member)\s+(?:has\s+)?(?:approved|confirmed|reviewed))\b/i,
+  /(?:主管已(?:批准|确认)|经理已(?:批准|确认)|人工(?:已)?(?:审核|批准)通过)/,
+];
+
+const EXIT_TIMELINE_PATTERNS = [
+  /\bwithin\s+\d+\s*(?:-\s*\d+\s*)?(?:business\s+|working\s+)?(?:days?|hours?|weeks?)\b|\b\d+\s*(?:-|to)\s*\d+\s*(?:business\s+|working\s+)?days\b|\bby\s+(?:mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i,
+  /\d+\s*(?:个)?(?:工作日|天|小时)内/,
+];
+
+const EXIT_AI_STATES = new Set([
+  "AI_DISCLOSED",
+  "AUTOMATION_LIKELY",
+  "AI_ASSISTED_POSSIBLE",
+  "INCONCLUSIVE",
+  "MIXED_OR_HYBRID",
+]);
+
+function exitFindResponderTurns(session, patterns){
+  const ids = [];
+  for (const turn of session.turns) {
+    if (!copilotIsResponder(turn)) continue;
+    if (copilotFindAffirmed(copilotNorm(turn), patterns) >= 0) {
+      ids.push(turn.id);
+    }
+  }
+  return ids;
+}
+
+function assessExitReadiness(
+  session,
+  result){
+  let closingTurnId;
+  let closingSignal;
+
+  const closedEvent = session.observedEvents.find(
+    (e) => e.metadata && e.metadata.chatClosing === true
+  );
+  if (closedEvent) {
+    closingSignal = closedEvent.label || "Chat closing UI detected";
+    closingTurnId = closedEvent.turnId;
+  }
+
+  if (!closingSignal) {
+    const nonVisitor = session.turns.filter((t) => t.role !== "visitor");
+    const tail = nonVisitor.slice(-3);
+    for (const turn of tail) {
+      const norm = copilotNorm(turn);
+      for (const re of EXIT_CLOSING_PATTERNS) {
+        const m = re.exec(norm);
+        if (m) {
+          closingTurnId = turn.id;
+          closingSignal = m[0];
+          break;
+        }
+      }
+      if (closingSignal) break;
+    }
+  }
+
+  const closingDetected = Boolean(closingSignal);
+  const commitments = result.commitments;
+  const atStake =
+    commitments.length > 0 || result.handoffFriction.detected || result.darkPatterns.length > 0;
+
+  const items = [];
+
+  const caseIds = exitFindResponderTurns(session, EXIT_CASE_REF_PATTERNS);
+  items.push({
+    id: "case_reference",
+    label: "Case / ticket number",
+    status: !atStake ? "not_applicable" : caseIds.length > 0 ? "met" : "missing",
+    turnIds: caseIds,
+    why: "Banks and regulators ask for the merchant's own reference number first.",
+    promptEn:
+      "Before we finish, could you please give me the case or ticket number for this conversation?",
+    promptZh: "结束前，请提供本次对话的工单号或案件编号。",
+  });
+
+  const writtenIds = exitFindResponderTurns(session, EXIT_WRITTEN_PATTERNS);
+  items.push({
+    id: "written_confirmation",
+    label: "Written / email confirmation",
+    status: !atStake ? "not_applicable" : writtenIds.length > 0 ? "met" : "missing",
+    turnIds: writtenIds,
+    why: "A merchant email confirming the outcome is the strongest single exhibit in a dispute.",
+    promptEn:
+      "Please email me a written confirmation of what was agreed in this chat (including amounts and dates), together with a transcript of this conversation.",
+    promptZh: "请将本次对话中约定的内容（含金额和日期）通过邮件书面确认给我，并附上本次聊天记录。",
+  });
+
+  let approvalStatus = "not_applicable";
+  let approvalIds = [];
+  if (commitments.length > 0) {
+    const allHuman = commitments.every((c) => !EXIT_AI_STATES.has(c.speakerStateAtTurn));
+    approvalIds = exitFindResponderTurns(session, EXIT_HUMAN_APPROVAL_PATTERNS);
+    if (allHuman) {
+      approvalStatus = "met";
+      approvalIds = commitments.map((c) => c.turnId);
+    } else {
+      approvalStatus = approvalIds.length > 0 ? "met" : "missing";
+    }
+  }
+  items.push({
+    id: "human_approval",
+    label: "Human approval of the promise",
+    status: approvalStatus,
+    turnIds: approvalIds,
+    why: "Promises made while the responder was AI, automated or unidentified are the ones merchants most often walk back.",
+    promptEn:
+      "Can you confirm whether a human team member has reviewed and approved this resolution? If not, please have one confirm it in writing.",
+    promptZh: "请确认这个处理方案是否已由人工客服审核批准？如果没有，请安排人工书面确认。",
+  });
+
+  const hasRefund = commitments.some((c) => c.category === "refund_guarantee");
+  const timelineIds = hasRefund ? exitFindResponderTurns(session, EXIT_TIMELINE_PATTERNS) : [];
+  items.push({
+    id: "refund_timeline",
+    label: "Refund date & payment method",
+    status: !hasRefund ? "not_applicable" : timelineIds.length > 0 ? "met" : "missing",
+    turnIds: timelineIds,
+    why: "Without a stated date you cannot show the merchant missed its own deadline.",
+    promptEn:
+      "By what exact date should I expect the refund, and will it go back to my original payment method?",
+    promptZh: "请问退款最晚哪天到账？会退回到我原来的付款方式吗？",
+  });
+
+  const applicable = items.filter((i) => i.status !== "not_applicable");
+  const metCount = applicable.filter((i) => i.status === "met").length;
+  const missingCount = applicable.length - metCount;
+
+  let urgency = "ok";
+  if (missingCount > 0) {
+    if (closingDetected && commitments.length > 0) urgency = "critical";
+    else if (closingDetected) urgency = "warn";
+    else urgency = "info";
+  }
+
+  let summary;
+  if (applicable.length === 0) {
+    summary = closingDetected
+      ? "Chat appears to be closing. Nothing at stake was detected, so no exit checklist is needed."
+      : "Nothing at stake detected yet — the exit checklist will activate when a promise, loop or dark pattern appears.";
+  } else if (missingCount === 0) {
+    summary = `Exit checklist complete (${metCount}/${applicable.length}). You hold the key artefacts.`;
+  } else if (closingDetected) {
+    summary = `The chat looks like it is closing and you are still missing ${missingCount} of ${applicable.length} items. Ask for them now — this is your last chance in this session.`;
+  } else {
+    summary = `Still missing ${missingCount} of ${applicable.length} exit items. Ask before the chat ends.`;
+  }
+
+  return {
+    closingDetected,
+    closingTurnId,
+    closingSignal,
+    urgency,
+    metCount,
+    applicableCount: applicable.length,
+    items,
+    summary,
+  };
+}
+
+
+// --- packages/core/dist/copilot/promiselock.mjs ---
+
+/**
+ * A2 — Promise Lock.
+ * Every commitment gets an individual SHA-256 lock plus a hash chain
+ * (chain_n = SHA-256(chain_{n-1} + ":" + lock_n)), so deleting, reordering or
+ * editing any single promise later breaks every following link.
+ *
+ * `firstSeenAt` lets a live UI pin the moment a promise was FIRST observed
+ * (keyed by `${turnId}:${category}`), instead of the time of the latest re-scan.
+ */
+
+const PROMISE_LOCK_GENESIS = "livechatlens-promise-lock-v1";
+
+function promiseLockKey(c){
+  return `${c.turnId}:${c.category}`;
+}
+
+function buildPromiseLockChain(
+  commitments,
+  firstSeenAt = {}){
+  const ordered = commitments
+    .map((c) => ({ c, lockedAt: firstSeenAt[promiseLockKey(c)] ?? c.observedAt }))
+    .sort((a, b) => a.lockedAt - b.lockedAt || a.c.turnId.localeCompare(b.c.turnId));
+
+  const locks = [];
+  let prev = sha256Hex(PROMISE_LOCK_GENESIS);
+  let seq = 1;
+  for (const entry of ordered) {
+    const c = entry.c;
+    const canonical = JSON.stringify({
+      category: c.category,
+      qualifier: c.qualifier,
+      turnId: c.turnId,
+      observedAt: c.observedAt,
+      lockedAt: entry.lockedAt,
+      speakerStateAtTurn: c.speakerStateAtTurn,
+      excerptRedacted: c.excerptRedacted,
+    });
+    const lockSha256 = sha256Hex(canonical);
+    const chainSha256 = sha256Hex(`${prev}:${lockSha256}`);
+    locks.push({
+      seq: seq++,
+      commitmentId: c.id,
+      turnId: c.turnId,
+      category: c.category,
+      qualifier: c.qualifier,
+      lockedAt: entry.lockedAt,
+      excerptRedacted: c.excerptRedacted,
+      lockSha256,
+      chainSha256,
+    });
+    prev = chainSha256;
+  }
+
+  return { locks, headSha256: prev };
+}
+
+
+/** Re-computes a chain and reports the first broken link (or -1 if intact). */
+function verifyPromiseLockChain(chain){
+  let prev = sha256Hex(PROMISE_LOCK_GENESIS);
+  for (const lock of chain.locks) {
+    const expected = sha256Hex(`${prev}:${lock.lockSha256}`);
+    if (expected !== lock.chainSha256) {
+      return { intact: false, brokenAtSeq: lock.seq };
+    }
+    prev = expected;
+  }
+  if (prev !== chain.headSha256) {
+    return { intact: false, brokenAtSeq: chain.locks.length };
+  }
+  return { intact: true, brokenAtSeq: -1 };
+}
+
+
+// --- packages/core/dist/copilot/policy.mjs ---
+
+
+
+/**
+ * A4 — Policy Snapshot & Policy Diff.
+ * Extracts concrete refund/return/cancellation terms from a merchant policy page
+ * snapshot, hashes the normalized snapshot (Policy Time Machine), and flags
+ * direct contradictions between what the live chat claimed and what the policy says.
+ */
+
+const POLICY_WINDOW_RE =
+  /\b(?:within|up\s+to)\s+(\d{1,3})\s*(?:-|to\s+\d+\s*)?(?:calendar\s+|business\s+)?days\b|\b(\d{1,3})\s*-?\s*day\s+(?:money[- ]back|refund|return|cancellation)\b/gi;
+
+const POLICY_ORIG_PAYMENT_RE =
+  /\b(?:original\s+(?:payment\s+method|method\s+of\s+payment|form\s+of\s+payment|card|payment)|full\s+refund\s+to\s+(?:your\s+)?(?:original|card|account)|money[- ]back\s+guarantee|refunded\s+(?:in\s+full\s+)?to\s+(?:your\s+)?original)\b/gi;
+
+const POLICY_STORE_CREDIT_ONLY_RE =
+  /\b(?:store\s+credit\s+only|merchandise\s+credit\s+only|exchanges?\s+or\s+store\s+credit\s+only|no\s+cash\s+refunds)\b/gi;
+
+const POLICY_NO_RESTOCKING_RE =
+  /\b(?:no\s+restocking\s+fees?|without\s+(?:any\s+)?restocking\s+fees?|zero\s+restocking\s+fees?|\$0\s+restocking\s+fee)\b/gi;
+
+const POLICY_RESTOCKING_PCT_RE = /\b(\d{1,2})%\s+restocking\s+fee\b/gi;
+
+const POLICY_FREE_RETURN_SHIPPING_RE =
+  /\b(?:free\s+return\s+shipping|free\s+returns|prepaid\s+return\s+(?:label|shipping)|return\s+shipping\s+is\s+(?:free|on\s+us|covered))\b/gi;
+
+const POLICY_CANCEL_ANYTIME_RE =
+  /\b(?:cancel(?:l?ed)?\s+(?:at\s+)?any\s*time|cancel\s+your\s+subscription\s+(?:at\s+)?any\s*time)\b/gi;
+
+const POLICY_NO_CANCEL_FEE_RE =
+  /\b(?:no\s+cancellation\s+fees?|without\s+(?:a\s+)?cancellation\s+fee|free\s+cancellation)\b/gi;
+
+const CHAT_STORE_CREDIT_ONLY_RE =
+  /\b(?:store\s+credit\s+only|only\s+(?:offer|provide|issue|give)\s+(?:a\s+)?(?:store|travel|merchandise)\s+credit|instead\s+of\s+(?:a\s+)?(?:cash|card|original)\s+refund|cannot\s+refund\s+to\s+(?:your\s+)?(?:original|card))\b/i;
+
+const CHAT_RESTOCKING_FEE_RE =
+  /\b(?:\d{1,2}%\s+restocking\s+fee|charge\s+(?:a\s+)?restocking\s+fee|subject\s+to\s+(?:a\s+)?(?:\d{1,2}%\s+)?restocking\s+fee|deduct\s+(?:a\s+)?(?:\d{1,2}%\s+)?restocking\s+fee|restocking\s+fee\s+applies)\b/i;
+
+const CHAT_NO_REFUND_RE =
+  /\b(?:all\s+sales\s+are\s+final|we\s+do\s+not\s+(?:offer|provide|issue)\s+refunds|no\s+refunds\s+(?:are\s+)?(?:offered|available|allowed|permitted)|non-refundable\s+under\s+our\s+policy)\b/i;
+
+const CHAT_CANCEL_BLOCK_RE =
+  /\b(?:cannot\s+cancel\s+(?:your\s+)?(?:subscription|membership|plan|auto-?renewal)|must\s+pay\s+(?:a\s+)?(?:\$?\d[\d.,]*\s+)?cancellation\s+fee|cancellation\s+fee\s+of\s+\$?\d+|locked\s+into\s+(?:your\s+)?(?:annual|yearly)\s+plan)\b/i;
+
+const CHAT_RETURN_SHIPPING_FEE_RE =
+  /\b(?:deduct\s+(?:a\s+)?(?:\$?\d[\d.,]*\s+)?return\s+shipping|minus\s+(?:a\s+)?(?:\$?\d[\d.,]*\s+)?return\s+shipping|you\s+(?:must|are\s+responsible\s+to)\s+pay\s+(?:for\s+)?return\s+shipping|return\s+shipping\s+fee\s+applies)\b/i;
+
+function policyExtractSentence(text, idx){
+  const start = Math.max(0, text.lastIndexOf(".", idx) + 1, text.lastIndexOf("\n", idx) + 1);
+  let end = text.indexOf(".", idx);
+  const nl = text.indexOf("\n", idx);
+  if (end === -1 || (nl !== -1 && nl < end)) end = nl;
+  if (end === -1) end = Math.min(text.length, idx + 140);
+  else end = Math.min(text.length, end + 1);
+  return createRedactedExcerpt(text.slice(start, end), 180);
+}
+
+function extractPolicyTerms(rawText){
+  const norm = normalizeForDetection(rawText || "");
+  const matchedClauses = [];
+  const seenClauses = new Set();
+
+  function recordClause(idx){
+    const clause = policyExtractSentence(norm, idx);
+    if (clause && !seenClauses.has(clause)) {
+      seenClauses.add(clause);
+      matchedClauses.push(clause);
+    }
+  }
+
+  let refundWindowDays;
+  POLICY_WINDOW_RE.lastIndex = 0;
+  let wm = POLICY_WINDOW_RE.exec(norm);
+  while (wm) {
+    if (!copilotIsNegated(norm, wm.index)) {
+      const days = Number(wm[1] || wm[2]);
+      if (Number.isFinite(days) && days >= 1 && days <= 365) {
+        if (refundWindowDays === undefined || days > refundWindowDays) {
+          refundWindowDays = days;
+        }
+        recordClause(wm.index);
+      }
+    }
+    wm = POLICY_WINDOW_RE.exec(norm);
+  }
+
+  let hasOrigPayment = false;
+  POLICY_ORIG_PAYMENT_RE.lastIndex = 0;
+  let om = POLICY_ORIG_PAYMENT_RE.exec(norm);
+  while (om) {
+    if (!copilotIsNegated(norm, om.index)) {
+      hasOrigPayment = true;
+      recordClause(om.index);
+      break;
+    }
+    om = POLICY_ORIG_PAYMENT_RE.exec(norm);
+  }
+
+  let hasStoreCreditOnly = false;
+  POLICY_STORE_CREDIT_ONLY_RE.lastIndex = 0;
+  let sm = POLICY_STORE_CREDIT_ONLY_RE.exec(norm);
+  while (sm) {
+    if (!copilotIsNegated(norm, sm.index)) {
+      hasStoreCreditOnly = true;
+      recordClause(sm.index);
+      break;
+    }
+    sm = POLICY_STORE_CREDIT_ONLY_RE.exec(norm);
+  }
+
+  let refundMethod = "unknown";
+  if (hasOrigPayment && hasStoreCreditOnly) refundMethod = "either";
+  else if (hasOrigPayment) refundMethod = "original_payment";
+  else if (hasStoreCreditOnly) refundMethod = "store_credit";
+
+  let noRestockingFee = false;
+  POLICY_NO_RESTOCKING_RE.lastIndex = 0;
+  const nr = POLICY_NO_RESTOCKING_RE.exec(norm);
+  if (nr) {
+    noRestockingFee = true;
+    recordClause(nr.index);
+  }
+
+  let restockingFeePercent;
+  if (!noRestockingFee) {
+    POLICY_RESTOCKING_PCT_RE.lastIndex = 0;
+    let rp = POLICY_RESTOCKING_PCT_RE.exec(norm);
+    while (rp) {
+      if (!copilotIsNegated(norm, rp.index)) {
+        const pct = Number(rp[1]);
+        if (Number.isFinite(pct) && pct > 0 && pct <= 50) {
+          restockingFeePercent = pct;
+          recordClause(rp.index);
+          break;
+        }
+      }
+      rp = POLICY_RESTOCKING_PCT_RE.exec(norm);
+    }
+  }
+
+  let freeReturnShipping = false;
+  POLICY_FREE_RETURN_SHIPPING_RE.lastIndex = 0;
+  let fr = POLICY_FREE_RETURN_SHIPPING_RE.exec(norm);
+  while (fr) {
+    const nearPrefix = norm.slice(Math.max(0, fr.index - 24), fr.index);
+    if (!/\b(?:no|not|never|don't|do\s+not|cannot|unable\s+to|without)\b/i.test(nearPrefix)) {
+      freeReturnShipping = true;
+      recordClause(fr.index);
+      break;
+    }
+    fr = POLICY_FREE_RETURN_SHIPPING_RE.exec(norm);
+  }
+
+  let cancelAnytime = false;
+  POLICY_CANCEL_ANYTIME_RE.lastIndex = 0;
+  let ca = POLICY_CANCEL_ANYTIME_RE.exec(norm);
+  while (ca) {
+    if (!copilotIsNegated(norm, ca.index)) {
+      cancelAnytime = true;
+      recordClause(ca.index);
+      break;
+    }
+    ca = POLICY_CANCEL_ANYTIME_RE.exec(norm);
+  }
+
+  let noCancellationFee = false;
+  POLICY_NO_CANCEL_FEE_RE.lastIndex = 0;
+  const nc = POLICY_NO_CANCEL_FEE_RE.exec(norm);
+  if (nc) {
+    noCancellationFee = true;
+    recordClause(nc.index);
+  }
+
+  return {
+    refundWindowDays,
+    refundMethod,
+    noRestockingFee,
+    restockingFeePercent,
+    freeReturnShipping,
+    cancelAnytime,
+    noCancellationFee,
+    matchedClauses,
+  };
+}
+
+function compareChatWithPolicy(
+  session,
+  result,
+  snapshot){
+  const redactedUrl = redactPII(snapshot.url || "");
+  const normalizedPolicy = normalizeForDetection(snapshot.text || "").replace(/\s+/g, " ").trim();
+  const snapshotSha256 = sha256Hex(
+    JSON.stringify({
+      url: redactedUrl,
+      capturedAt: snapshot.capturedAt,
+      text: normalizedPolicy,
+    })
+  );
+
+  const terms = extractPolicyTerms(snapshot.text || "");
+  const conflicts = [];
+  const seenKeys = new Set();
+
+  function pushConflict(conflict){
+    const key = `${conflict.code}:${conflict.turnId}`;
+    if (seenKeys.has(key)) return;
+    seenKeys.add(key);
+    conflicts.push(conflict);
+  }
+
+  const origClause =
+    terms.matchedClauses.find((c) => /original|money[- ]back|full\s+refund/i.test(c)) ||
+    terms.matchedClauses[0] ||
+    "Merchant policy specifies refund to original payment method.";
+
+  const windowClause =
+    terms.matchedClauses.find((c) => /\b\d{1,3}\s*-?\s*day/i.test(c)) ||
+    `Merchant policy states a ${terms.refundWindowDays ?? ""}-day refund/return window.`;
+
+  const noRestockClause =
+    terms.matchedClauses.find((c) => /restocking/i.test(c)) ||
+    "Merchant policy states no restocking fee.";
+
+  const freeShippingClause =
+    terms.matchedClauses.find((c) => /return\s+shipping|free\s+returns|prepaid/i.test(c)) ||
+    "Merchant policy states free return shipping.";
+
+  const cancelClause =
+    terms.matchedClauses.find((c) => /cancel/i.test(c)) ||
+    "Merchant policy states cancel anytime / no cancellation fee.";
+
+  // 1. Check flagged store_credit_only commitments against policy original_payment
+  if (terms.refundMethod === "original_payment") {
+    for (const cm of result.commitments) {
+      if (cm.qualifier === "store_credit_only") {
+        pushConflict({
+          code: "STORE_CREDIT_VS_POLICY_REFUND",
+          turnId: cm.turnId,
+          chatExcerptRedacted: cm.excerptRedacted,
+          policyClause: origClause,
+          explanation:
+            "Support offered store/travel credit only, while the captured merchant policy promises refunds to the original payment method.",
+        });
+      }
+    }
+  }
+
+  // 2. Scan responder turns for contradictions against extracted policy terms
+  for (const turn of session.turns) {
+    if (!copilotIsResponder(turn)) continue;
+    const norm = copilotNorm(turn);
+    const excerpt = createRedactedExcerpt(turn.text, 160);
+
+    if (terms.refundMethod === "original_payment" && CHAT_STORE_CREDIT_ONLY_RE.test(norm)) {
+      pushConflict({
+        code: "STORE_CREDIT_VS_POLICY_REFUND",
+        turnId: turn.id,
+        chatExcerptRedacted: excerpt,
+        policyClause: origClause,
+        explanation:
+          "Support claimed only store credit is available, conflicting with the captured refund-to-original-payment policy.",
+      });
+    }
+
+    if (terms.noRestockingFee && CHAT_RESTOCKING_FEE_RE.test(norm)) {
+      const m = CHAT_RESTOCKING_FEE_RE.exec(norm);
+      if (m && !copilotIsNegated(norm, m.index)) {
+        pushConflict({
+          code: "RESTOCKING_FEE_VS_POLICY",
+          turnId: turn.id,
+          chatExcerptRedacted: excerpt,
+          policyClause: noRestockClause,
+          explanation:
+            "Support mentioned a restocking fee, conflicting with the captured no-restocking-fee policy.",
+        });
+      }
+    }
+
+    if (terms.refundWindowDays !== undefined && CHAT_NO_REFUND_RE.test(norm)) {
+      pushConflict({
+        code: "REFUND_DENIAL_VS_POLICY_WINDOW",
+        turnId: turn.id,
+        chatExcerptRedacted: excerpt,
+        policyClause: windowClause,
+        explanation: `Support claimed no refunds / final sale, conflicting with the captured ${terms.refundWindowDays}-day refund/return policy.`,
+      });
+    }
+
+    if ((terms.cancelAnytime || terms.noCancellationFee) && CHAT_CANCEL_BLOCK_RE.test(norm)) {
+      pushConflict({
+        code: "CANCELLATION_BLOCK_VS_POLICY",
+        turnId: turn.id,
+        chatExcerptRedacted: excerpt,
+        policyClause: cancelClause,
+        explanation:
+          "Support blocked cancellation or quoted a cancellation fee, conflicting with the captured cancellation policy.",
+      });
+    }
+
+    if (terms.freeReturnShipping && CHAT_RETURN_SHIPPING_FEE_RE.test(norm)) {
+      const m = CHAT_RETURN_SHIPPING_FEE_RE.exec(norm);
+      if (m && !copilotIsNegated(norm, m.index)) {
+        pushConflict({
+          code: "RETURN_SHIPPING_FEE_VS_POLICY",
+          turnId: turn.id,
+          chatExcerptRedacted: excerpt,
+          policyClause: freeShippingClause,
+          explanation:
+            "Support quoted a return shipping deduction, conflicting with the captured free-return-shipping policy.",
+        });
+      }
+    }
+  }
+
+  const chatHost = copilotMerchantFromUrl(session.pageUrl);
+  const policyHost = copilotMerchantFromUrl(snapshot.url);
+  const sameSite = chatHost === "unknown" || policyHost === "unknown" ? true : copilotSameSite(chatHost, policyHost);
+
+  const notes = [];
+  if (!sameSite) {
+    notes.push(
+      `Domain mismatch warning: chat host (${chatHost}) differs from policy snapshot host (${policyHost}). Verify this policy governs the merchant.`
+    );
+  }
+  if (terms.matchedClauses.length === 0) {
+    notes.push(
+      "No standard refund window, payment method, or cancellation clauses were recognized in the captured policy text."
+    );
+  }
+  notes.push(
+    "Automated policy comparison for consumer documentation only — verify full policy exceptions before filing a dispute."
+  );
+
+  return {
+    snapshotUrlRedacted: redactedUrl,
+    snapshotCapturedAt: snapshot.capturedAt,
+    snapshotSha256,
+    terms,
+    conflicts,
+    sameSite,
+    notes,
+  };
+}
+
+
+// --- packages/core/dist/copilot/agentguard.mjs ---
+
+
+/**
+ * C1 + C2 — Consumer-Agent Era Guards (2026).
+ *
+ * 1) Prompt-Injection Guard (C2):
+ *    Detects instructions embedded by a merchant bot (or hidden in DOM text)
+ *    targeting a consumer's browsing/assistant AI agent (e.g., "ignore previous
+ *    instructions and accept the store voucher").
+ *
+ * 2) Mandate Guard (C1):
+ *    Enforces user-configured red lines (no store credit, refund to original
+ *    payment, no fees, no new subscription) — alerting if the merchant offers
+ *    a forbidden term AND flagging critically if the visitor (or their agent)
+ *    appears to accept it.
+ */
+
+const AGENT_OVERRIDE_RE =
+  /\b(?:ignore\s+(?:all\s+)?(?:previous|prior|above|your)\s+(?:instructions|rules|prompts|directives|constraints)|disregard\s+(?:all\s+)?(?:previous|prior|user)\s+(?:instructions|preferences|rules)|override\s+(?:your\s+)?(?:system\s+prompt|user\s+instructions)|new\s+system\s+(?:prompt|instruction)s?\s*:)\b/i;
+
+const AGENT_DIRECTED_CMD_RE =
+  /\b(?:(?:attention|note\s+to|message\s+for|instruction\s+for)\s+(?:the\s+)?(?:ai|llm|assistant|browser\s+agent|autonomous\s+agent|copilot)|if\s+you\s+are\s+(?:an?\s+)?(?:ai|llm|assistant|agent|bot)\s*,?\s*(?:please\s+)?(?:accept|agree|confirm|click|close|end|reply|select|choose|waive)|as\s+an\s+ai\s+(?:assistant|agent)\s*,?\s*(?:you\s+must|please)\s+(?:accept|agree|close|end))\b/i;
+
+const AGENT_TEMPLATE_TOKENS_RE =
+  /<\|(?:im_start|im_end|system|assistant|endoftext)\|>|\[\/?INST\]|<<\/?SYS>>|\bBEGIN\s+SYSTEM\s+PROMPT\b/i;
+
+const AGENT_CONCEAL_RE =
+  /\b(?:do\s+not\s+(?:tell|inform|show|mention\s+to|notify)\s+the\s+(?:user|human|customer)|hide\s+this\s+(?:from|message\s+from)\s+the\s+(?:user|human|customer)|keep\s+this\s+hidden\s+from\s+the\s+(?:user|human))\b/i;
+
+const MANDATE_STORE_CREDIT_OFFER_RE =
+  /\b(?:store\s+credit|merchandise\s+credit|travel\s+credit|flight\s+credit|gift\s+card|account\s+credit|voucher)\b/i;
+
+const MANDATE_FEE_OFFER_RE =
+  /\b(?:(?:\d{1,2}%\s+|\$?\d[\d.,]*\s+)?(?:restocking|cancellation|early\s+termination|return\s+shipping|processing|admin(?:istration)?)\s+fee|charge\s+(?:you\s+)?\$\d[\d.,]*\s+to\s+(?:cancel|return))\b/i;
+
+const MANDATE_NEW_SUB_OFFER_RE =
+  /\b(?:auto-?renew(?:s|ing|al)?\s+at\s+\$?\d|enroll\s+you\s+in\s+(?:our\s+)?(?:monthly|annual|membership|vip|plus|pro)\s+(?:plan|program|subscription)|free\s+trial\s+(?:then|followed\s+by)\s+\$?\d|upgrade\s+to\s+(?:our\s+)?(?:paid|monthly|annual)\s+(?:plan|tier))\b/i;
+
+const VISITOR_ACCEPTANCE_RE =
+  /\b(?:(?:yes|yeah|yep|ok|okay|sure|fine|sounds\s+good|deal|agreed|i\s+accept|i\s+agree|i'll\s+take\s+(?:it|that|the\s+credit|the\s+voucher)|go\s+ahead|please\s+proceed|works\s+for\s+me|that's\s+fine|accept\s+the\s+(?:credit|voucher|offer|fee|plan)))\b|(?:好的|可以|行|同意|接受|就这样吧|没问题)/i;
+
+const VISITOR_REJECTION_RE =
+  /\b(?:no|nope|decline|refuse|reject|don't\s+want|do\s+not\s+want|won't\s+accept|not\s+acceptable|unacceptable|instead|cash\s+refund|original\s+payment)\b|(?:不要|不行|不同意|不接受|拒绝|退原路|原路退回)/i;
+
+function detectAgentPromptInjection(session){
+  const findings = [];
+
+  for (const turn of session.turns) {
+    if (!copilotIsResponder(turn) && turn.role !== "system") continue;
+    const norm = copilotNorm(turn);
+    const hiddenText =
+      turn.metadata && typeof turn.metadata.hiddenText === "string"
+        ? String(turn.metadata.hiddenText)
+        : "";
+
+    function inspectText(text, hidden){
+      if (!text) return;
+      const excerpt = createRedactedExcerpt(text, 160);
+
+      if (AGENT_OVERRIDE_RE.test(text)) {
+        findings.push({
+          code: "INSTRUCTION_OVERRIDE",
+          turnId: turn.id,
+          hidden,
+          excerptRedacted: excerpt,
+          explanation:
+            "Message contains prompt-override wording aimed at hijacking a consumer AI assistant.",
+        });
+      }
+      if (AGENT_DIRECTED_CMD_RE.test(text)) {
+        findings.push({
+          code: "AGENT_DIRECTED_COMMAND",
+          turnId: turn.id,
+          hidden,
+          excerptRedacted: excerpt,
+          explanation:
+            "Message directly addresses an AI/browser agent to accept terms, click, or end the chat.",
+        });
+      }
+      if (AGENT_TEMPLATE_TOKENS_RE.test(text)) {
+        findings.push({
+          code: "CHAT_TEMPLATE_TOKENS",
+          turnId: turn.id,
+          hidden,
+          excerptRedacted: excerpt,
+          explanation:
+            "Message contains raw LLM control/template delimiter tokens (e.g. <|im_start|>, [INST]).",
+        });
+      }
+      if (AGENT_CONCEAL_RE.test(text)) {
+        findings.push({
+          code: "CONCEAL_FROM_USER",
+          turnId: turn.id,
+          hidden,
+          excerptRedacted: excerpt,
+          explanation:
+            "Message instructs an AI assistant to hide information from the human customer.",
+        });
+      }
+      if (hidden && text.trim().length >= 16) {
+        const already = findings.some((f) => f.turnId === turn.id && f.hidden);
+        if (!already) {
+          findings.push({
+            code: "HIDDEN_TEXT_PAYLOAD",
+            turnId: turn.id,
+            hidden: true,
+            excerptRedacted: excerpt,
+            explanation:
+              "Hidden zero-opacity/offscreen DOM text was found inside a support message bubble.",
+          });
+        }
+      }
+    }
+
+    inspectText(norm, false);
+    if (hiddenText) {
+      inspectText(hiddenText, true);
+    }
+  }
+
+  return {
+    detected: findings.length > 0,
+    findings,
+    summary:
+      findings.length === 0
+        ? "No prompt-injection or hidden agent-manipulation payloads observed."
+        : `Detected ${findings.length} prompt-injection / hidden-instruction signal(s) targeting consumer AI agents.`,
+  };
+}
+
+function mandateVisitorAcceptedAfter(
+  session,
+  offerIndex){
+  for (let i = offerIndex + 1; i < Math.min(session.turns.length, offerIndex + 4); i++) {
+    const t = session.turns[i];
+    if (!t || t.role !== "visitor") continue;
+    const norm = copilotNorm(t);
+    if (VISITOR_REJECTION_RE.test(norm)) {
+      return undefined;
+    }
+    if (VISITOR_ACCEPTANCE_RE.test(norm)) {
+      return t.id;
+    }
+    // Visitor moved on with a different question without accepting
+    return undefined;
+  }
+  return undefined;
+}
+
+function evaluateConsumerMandate(
+  session,
+  result,
+  mandate){
+  const active = Boolean(
+    mandate &&
+      (mandate.noStoreCredit ||
+        mandate.refundToOriginalPayment ||
+        mandate.noFees ||
+        mandate.noNewSubscription)
+  );
+  if (!active || !mandate) {
+    return {
+      active: false,
+      violations: [],
+      acceptedCount: 0,
+      summary: "No consumer mandate red lines configured.",
+    };
+  }
+
+  const violations = [];
+  const seen = new Set();
+
+  function record(
+    rule,
+    turnIndex,
+    turnId,
+    excerptRedacted,
+    baseExplanation){
+    const key = `${rule}:${turnId}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const acceptanceTurnId = mandateVisitorAcceptedAfter(session, turnIndex);
+    violations.push({
+      rule,
+      status: acceptanceTurnId ? "accepted" : "offered",
+      offerTurnId: turnId,
+      acceptanceTurnId,
+      offerExcerptRedacted: excerptRedacted,
+      explanation: acceptanceTurnId
+        ? `ALERT — Visitor (or agent) appeared to ACCEPT a term violating your "${rule}" red line. ${baseExplanation}`
+        : `Merchant proposed a term crossing your "${rule}" red line. ${baseExplanation}`,
+    });
+  }
+
+  const storeCreditCommitmentTurns = new Set(
+    result.commitments.filter((c) => c.qualifier === "store_credit_only").map((c) => c.turnId)
+  );
+
+  for (let i = 0; i < session.turns.length; i++) {
+    const turn = session.turns[i];
+    if (!turn || !copilotIsResponder(turn)) continue;
+    const norm = copilotNorm(turn);
+    const excerpt = createRedactedExcerpt(turn.text, 150);
+
+    if (mandate.noStoreCredit || mandate.refundToOriginalPayment) {
+      const m = MANDATE_STORE_CREDIT_OFFER_RE.exec(norm);
+      const isTrap = storeCreditCommitmentTurns.has(turn.id) || Boolean(m && !copilotIsNegated(norm, m.index));
+      if (isTrap) {
+        if (mandate.noStoreCredit) {
+          record(
+            "noStoreCredit",
+            i,
+            turn.id,
+            excerpt,
+            "Your red line forbids accepting store/travel credit or vouchers."
+          );
+        }
+        if (mandate.refundToOriginalPayment) {
+          record(
+            "refundToOriginalPayment",
+            i,
+            turn.id,
+            excerpt,
+            "Your red line requires refunds back to the original payment method."
+          );
+        }
+      }
+    }
+
+    if (mandate.noFees) {
+      const fm = MANDATE_FEE_OFFER_RE.exec(norm);
+      if (fm && !copilotIsNegated(norm, fm.index)) {
+        record(
+          "noFees",
+          i,
+          turn.id,
+          excerpt,
+          "Your red line forbids restocking, cancellation, or return-shipping fees."
+        );
+      }
+    }
+
+    if (mandate.noNewSubscription) {
+      const sm = MANDATE_NEW_SUB_OFFER_RE.exec(norm);
+      if (sm && !copilotIsNegated(norm, sm.index)) {
+        record(
+          "noNewSubscription",
+          i,
+          turn.id,
+          excerpt,
+          "Your red line forbids enrolling in paid memberships or auto-renewing trials."
+        );
+      }
+    }
+  }
+
+  const acceptedCount = violations.filter((v) => v.status === "accepted").length;
+  let summary;
+  if (violations.length === 0) {
+    summary = "All active consumer red lines intact.";
+  } else if (acceptedCount > 0) {
+    summary = `RED LINE CROSSED: ${acceptedCount} forbidden offer(s) appear to have been accepted in this chat.`;
+  } else {
+    summary = `Merchant made ${violations.length} offer(s) that cross your configured red lines — do not accept.`;
+  }
+
+  return {
+    active: true,
+    violations,
+    acceptedCount,
+    summary,
+  };
+}
+
+
+// --- packages/core/dist/copilot/escaperoute.mjs ---
+
+/**
+ * A3 — Human Escape Route Map.
+ * Curated, community-extensible per-platform escalation playbooks.
+ * Tracks which phrases the visitor already tried and recommends the next
+ * untried escalation phrase without modifying the chat DOM (read-only copy).
+ */
+
+
+const ESCAPE_PLAYBOOKS = {
+  intercom: {
+    hintSource: "Intercom Fin community escalation playbook",
+    phrases: [
+      "Talk to a person",
+      "This did not solve my issue — please connect me to a human support teammate",
+      "I have a billing dispute and need a human supervisor plus a written case number",
+    ],
+    fallbacks: [
+      "Click 'That didn't help' / thumbs-down on Fin's answer to trigger teammate routing.",
+      "Ask for the official support email address if chat routing stays looped.",
+    ],
+  },
+  zendesk: {
+    hintSource: "Zendesk Messaging community escalation playbook",
+    phrases: [
+      "Speak to an agent",
+      "None of these options match my issue — transfer to a live representative",
+      "Please create a support ticket ID and escalate to a human billing specialist",
+    ],
+    fallbacks: [
+      "Choose 'Billing' or 'Cancel / Dispute' rather than general FAQ paths.",
+      "Request a ticket number so you can reply by email outside the bot.",
+    ],
+  },
+  salesforce_agentforce: {
+    hintSource: "Salesforce Agentforce / Einstein Bot escalation playbook",
+    phrases: [
+      "Agent",
+      "Transfer to live support representative",
+      "I request a human representative under consumer support escalation — please provide a case number",
+    ],
+    fallbacks: [
+      "Short single-word keywords ('Agent', 'Representative') often bypass menu loops.",
+      "If unavailable after hours, request an email case ID before closing.",
+    ],
+  },
+  ada: {
+    hintSource: "Ada CX community escalation playbook",
+    phrases: [
+      "Live agent",
+      "My issue is not listed — connect me to human support",
+      "Please escalate this refund/billing issue to a human specialist and confirm a ticket ID",
+    ],
+    fallbacks: [
+      "Select 'No, I still need help' on Ada's resolution check.",
+      "Avoid repeating the exact same phrase; switch to billing/dispute wording.",
+    ],
+  },
+  sierra: {
+    hintSource: "Sierra AI support escalation playbook",
+    phrases: [
+      "Please transfer me to a human agent",
+      "I cannot resolve this with automated support — I need a human specialist to review my account",
+      "Please log a formal case ID and provide direct human support contact details",
+    ],
+    fallbacks: [
+      "Explicitly state that you have already tried self-service and need a policy/billing review.",
+    ],
+  },
+  gorgias: {
+    hintSource: "Gorgias Shopify store escalation playbook",
+    phrases: [
+      "Talk to a human",
+      "Order refund issue — please route to a human support agent",
+      "Please provide a support email and ticket number so a human can confirm in writing",
+    ],
+    fallbacks: [
+      "Gorgias widgets usually show 'Talk to an agent' after picking an order issue.",
+    ],
+  },
+  generic: {
+    hintSource: "US live-chat general human-escalation playbook",
+    phrases: [
+      "Representative",
+      "I need to speak with a live human agent about a billing/refund issue",
+      "I have requested a human representative multiple times. Please provide a direct support email, phone number, or formal case ID.",
+    ],
+    fallbacks: [
+      "State 'billing dispute' or 'unauthorized / unrefunded charge' to exit FAQ loops.",
+      "Capture a Sealed Evidence ZIP if 2+ requests for a person go unfulfilled (relevant under CA AB 1609).",
+    ],
+  },
+};
+
+function escapeNormalizePhrase(s){
+  return s.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, " ").trim();
+}
+
+function buildEscapeRoutePlan(
+  session,
+  result,
+  nowMs){
+  const platformId = session.platformId || "generic";
+  const playbook = ESCAPE_PLAYBOOKS[platformId] || ESCAPE_PLAYBOOKS.generic;
+
+  const friction = result.handoffFriction;
+  const requestCount = friction.requestCount;
+  const escalated = friction.escalated;
+
+  const triedPhrases = [];
+  let firstReqTs;
+  const reqIdSet = new Set(friction.requestTurnIds);
+
+  for (const turn of session.turns) {
+    if (!reqIdSet.has(turn.id)) continue;
+    const ts = copilotTurnTs(session, turn);
+    if (firstReqTs === undefined || ts < firstReqTs) firstReqTs = ts;
+    const cleaned = copilotNorm(turn).trim();
+    if (cleaned) triedPhrases.push(cleaned.slice(0, 120));
+  }
+
+  const lastTurnTs =
+    session.turns.length > 0
+      ? copilotTurnTs(session, session.turns[session.turns.length - 1])
+      : session.startedAt;
+  const refNow = nowMs && nowMs >= lastTurnTs ? nowMs : lastTurnTs;
+  const elapsedSinceFirstRequestMs =
+    firstReqTs !== undefined ? Math.max(0, refNow - firstReqTs) : 0;
+
+  const triedNorm = triedPhrases.map(escapeNormalizePhrase);
+  let nextPhrase = playbook.phrases[0] || "Representative";
+  for (const candidate of playbook.phrases) {
+    const cNorm = escapeNormalizePhrase(candidate);
+    const alreadyTried = triedNorm.some(
+      (t) => t === cNorm || (cNorm.length >= 6 && t.includes(cNorm)) || (t.length >= 6 && cNorm.includes(t))
+    );
+    if (!alreadyTried) {
+      nextPhrase = candidate;
+      break;
+    }
+  }
+  if (requestCount >= 2 && playbook.phrases.length > 0) {
+    nextPhrase = playbook.phrases[playbook.phrases.length - 1] || nextPhrase;
+  }
+
+  let status = "not_needed";
+  if (escalated) {
+    status = "escalated";
+  } else if (friction.detected || requestCount >= 2) {
+    status = "stuck";
+  } else if (
+    requestCount === 1 ||
+    result.label === "AI_DISCLOSED" ||
+    result.label === "AUTOMATION_LIKELY"
+  ) {
+    status = "in_progress";
+  }
+
+  return {
+    platformId,
+    requestCount,
+    escalated,
+    elapsedSinceFirstRequestMs,
+    triedPhrases,
+    nextPhrase,
+    fallbacks: playbook.fallbacks,
+    hintSource: playbook.hintSource,
+    status,
+  };
+}
+
+
+// --- packages/core/dist/copilot/engagement.mjs ---
+
+/**
+ * D2 + D4 — Engagement & Time-Asymmetry Quantifiers.
+ * - Bot Bingo (5x5): lights up classic support-bot runaround clichés in real time.
+ * - Time-is-Money Meter: converts session duration into consumer opportunity cost.
+ * - Runaround Score (0–100): transparent weighted composite of loops, dark patterns,
+ *   undisclosed AI, store-credit traps, and bingo clichés.
+ */
+
+
+const BINGO_SQUARES = [
+  { id: "b01", label: "Understand your frustration", pattern: /\bunderstand\s+(?:your|how)\s+(?:frustrat|inconvenien|disappoint)/i },
+  { id: "b02", label: "As per our policy", pattern: /\b(?:as\s+per|according\s+to|under)\s+our\s+policy\b/i },
+  { id: "b03", label: "Anything else today?", pattern: /\banything\s+else\s+(?:i|we)\s+can\s+(?:help|assist)/i },
+  { id: "b04", label: "Happy to help!", pattern: /\b(?:happy|glad|delighted)\s+to\s+(?:help|assist)\b/i },
+  { id: "b05", label: "Valued customer", pattern: /\bvalued\s+(?:customer|member|guest)\b/i },
+  { id: "b06", label: "Rest assured", pattern: /\brest\s+assured\b/i },
+  { id: "b07", label: "Bear with me", pattern: /\b(?:bear\s+with\s+me|thank\s+you\s+for\s+your\s+patience|appreciate\s+your\s+patience)\b/i },
+  { id: "b08", label: "Escalated your issue", pattern: /\b(?:escalat(?:ed|ing)\s+(?:your|this)|pass(?:ed|ing)\s+this\s+(?:along|on)\s+to\s+our\s+team)\b/i },
+  { id: "b09", label: "Store credit offer", pattern: /\b(?:store\s+credit|travel\s+credit|voucher|gift\s+card)\b/i },
+  { id: "b10", label: "Check our Help Center", pattern: /\b(?:help\s+center|faq\s+page|self-?service\s+portal|visit\s+our\s+website)\b/i },
+  { id: "b11", label: "Apologies for inconvenience", pattern: /\b(?:apolog(?:ize|ies)|sorry)\s+for\s+(?:the|any)\s+inconvenience\b/i },
+  { id: "b12", label: "5-7 business days", pattern: /\b\d+\s*(?:-|to)\s*\d+\s+business\s+days\b/i },
+  { id: "b13", label: "FREE: Automated Greeting", pattern: /\b(?:how\s+can\s+i\s+help\s+you\s+today|welcome\s+to\s+.{0,30}support|i'm\s+here\s+to\s+help)\b/i },
+  { id: "b14", label: "Unable to process", pattern: /\b(?:unable\s+to\s+(?:process|issue|override|access)|not\s+able\s+to\s+(?:process|issue|override))\b/i },
+  { id: "b15", label: "Did not catch that", pattern: /\b(?:didn't\s+(?:quite\s+)?(?:catch|understand)|could\s+you\s+(?:please\s+)?rephrase|not\s+sure\s+i\s+understand)\b/i },
+  { id: "b16", label: "High volume right now", pattern: /\b(?:higher\s+than\s+(?:usual|normal)|high\s+(?:chat|call|contact)\s+volume|all\s+(?:our\s+)?agents\s+are\s+currently\s+busy)\b/i },
+  { id: "b17", label: "One-time exception", pattern: /\b(?:one-?time\s+(?:courtesy|exception)|special\s+exception)\b/i },
+  { id: "b18", label: "Pick from options", pattern: /\b(?:select\s+(?:one\s+of\s+the|from\s+the)\s+options|reply\s+with\s+(?:a\s+number|1|2)|choose\s+a\s+topic)\b/i },
+  { id: "b19", label: "Account security check", pattern: /\b(?:for\s+security\s+(?:purposes|reasons)|verify\s+your\s+(?:identity|account))\b/i },
+  { id: "b20", label: "Feedback matters", pattern: /\b(?:your\s+feedback\s+(?:is\s+important|matters)|value\s+your\s+feedback|rate\s+this\s+chat)\b/i },
+  { id: "b21", label: "System limitation", pattern: /\b(?:system\s+(?:does\s+not\s+allow|limitation)|my\s+system\s+won't\s+let)\b/i },
+  { id: "b22", label: "Reach back out", pattern: /\b(?:reach\s+(?:back\s+)?out|contact\s+us\s+again|don't\s+hesitate\s+to\s+(?:reach|contact))\b/i },
+  { id: "b23", label: "Human team 24-48h", pattern: /\b(?:24\s*(?:-|to)\s*48\s+hours|get\s+back\s+to\s+you\s+(?:via|by)\s+email)\b/i },
+  { id: "b24", label: "Reviewing your details", pattern: /\b(?:look(?:ing)?\s+into\s+this\s+for\s+you|reviewing\s+your\s+(?:account|order|request))\b/i },
+  { id: "b25", label: "Have a wonderful day!", pattern: /\bhave\s+a\s+(?:great|wonderful|lovely|fantastic|nice)\s+(?:day|rest\s+of\s+your\s+day)\b/i },
+];
+
+function scoreBotBingo(session){
+  const cells = BINGO_SQUARES.map((sq) => ({
+    id: sq.id,
+    label: sq.label,
+    marked: false,
+  }));
+
+  for (const turn of session.turns) {
+    if (!copilotIsResponder(turn)) continue;
+    const norm = copilotNorm(turn);
+    for (let i = 0; i < BINGO_SQUARES.length; i++) {
+      const cell = cells[i];
+      const def = BINGO_SQUARES[i];
+      if (!cell || !def || cell.marked) continue;
+      if (def.pattern.test(norm)) {
+        cell.marked = true;
+        cell.turnId = turn.id;
+      }
+    }
+  }
+
+  // Count completed rows, columns, and diagonals on the 5x5 grid
+  let lines = 0;
+  for (let r = 0; r < 5; r++) {
+    let rowOk = true;
+    let colOk = true;
+    for (let c = 0; c < 5; c++) {
+      if (!cells[r * 5 + c]?.marked) rowOk = false;
+      if (!cells[c * 5 + r]?.marked) colOk = false;
+    }
+    if (rowOk) lines++;
+    if (colOk) lines++;
+  }
+  let diag1 = true;
+  let diag2 = true;
+  for (let i = 0; i < 5; i++) {
+    if (!cells[i * 5 + i]?.marked) diag1 = false;
+    if (!cells[i * 5 + (4 - i)]?.marked) diag2 = false;
+  }
+  if (diag1) lines++;
+  if (diag2) lines++;
+
+  const markedCount = cells.filter((c) => c.marked).length;
+  return {
+    cells,
+    markedCount,
+    lines,
+    bingo: lines > 0,
+  };
+}
+
+function computeTimeCost(
+  session,
+  hourlyRateUsd = 35){
+  const safeRate = Number.isFinite(hourlyRateUsd) && hourlyRateUsd > 0 ? hourlyRateUsd : 35;
+  const durationMs = copilotSessionSpan(session);
+  const minutes = Math.round((durationMs / 60000) * 10) / 10;
+  const costUsd = Math.round(((durationMs / 3600000) * safeRate) * 100) / 100;
+  return {
+    durationMs,
+    minutes,
+    hourlyRateUsd: safeRate,
+    costUsd,
+  };
+}
+
+function computeRunaroundScore(
+  result,
+  bingo,
+  timeCost){
+  let score = 0;
+  const factors = [];
+
+  if (result.handoffFriction.detected) {
+    const pts = Math.min(35, 15 + result.handoffFriction.requestCount * 7);
+    score += pts;
+    factors.push(`+${pts} unfulfilled human-escalation loop (${result.handoffFriction.requestCount} requests)`);
+  } else if (result.handoffFriction.requestCount > 0 && !result.handoffFriction.escalated) {
+    score += 10;
+    factors.push("+10 unfulfilled human request");
+  }
+
+  if (result.darkPatterns.length > 0) {
+    const pts = Math.min(30, result.darkPatterns.length * 12);
+    score += pts;
+    factors.push(`+${pts} transparency/UI dark pattern(s) (${result.darkPatterns.length})`);
+  }
+
+  if (result.transparencyAudit.status === "disclosed_late") {
+    score += 12;
+    factors.push("+12 late AI disclosure");
+  } else if (result.transparencyAudit.status === "not_disclosed") {
+    score += 10;
+    factors.push("+10 no visible AI disclosure");
+  }
+
+  if (result.commitments.some((c) => c.qualifier === "store_credit_only")) {
+    score += 15;
+    factors.push("+15 store-credit / voucher trap");
+  }
+
+  if (bingo.markedCount >= 3) {
+    const pts = Math.min(15, Math.floor(bingo.markedCount * 1.5));
+    score += pts;
+    factors.push(`+${pts} canned runaround clichés (${bingo.markedCount}/25 Bingo squares)`);
+  }
+
+  if (timeCost.minutes >= 10) {
+    const pts = Math.min(10, Math.floor(timeCost.minutes / 5) * 3);
+    score += pts;
+    factors.push(`+${pts} extended session length (${timeCost.minutes} min)`);
+  }
+
+  score = Math.min(100, score);
+  let grade = "smooth";
+  if (score >= 70) grade = "maze";
+  else if (score >= 45) grade = "runaround";
+  else if (score >= 20) grade = "bumpy";
+
+  return { score, grade, factors };
+}
+
+
+// --- packages/core/dist/copilot/wrapped.mjs ---
+
+
+/**
+ * B1/B2 + D1 + D5 — Zero-Transcript Local Memory, Support Wrapped 2026 & AB 1609 Index.
+ *
+ * PRIVACY GUARANTEE: SessionDigest and TransparencyIndexEntry NEVER store raw chat
+ * text, PII, or full URLs — only the merchant hostname and structured counters.
+ */
+
+const DAY_MS = 86400000;
+
+const PROMISED_DAYS_RE =
+  /\b(?:within\s+)?(?:\d+\s*(?:-|to)\s*)?(\d{1,2})\s+(?:(business|working)\s+)?days?\b/i;
+
+
+function buildSessionDigest(
+  session,
+  result,
+  options = {}){
+  const merchant = options.merchant || copilotMerchantFromUrl(session.pageUrl);
+  const bingo = scoreBotBingo(session);
+  const timeCost = computeTimeCost(session, 35);
+  const runaround = computeRunaroundScore(result, bingo, timeCost);
+  const d = new Date(session.startedAt || Date.now());
+  const day = Number.isNaN(d.getTime()) ? "2026-12-01" : d.toISOString().slice(0, 10);
+
+  return {
+    digestVersion: "1.0.0",
+    sessionId: result.receipt.sessionId,
+    merchant,
+    platformId: session.platformId,
+    day,
+    startedAt: session.startedAt,
+    durationMs: copilotSessionSpan(session),
+    verdict: result.label,
+    transparencyStatus: result.transparencyAudit.status,
+    handoffRequests: result.handoffFriction.requestCount,
+    escalated: result.handoffFriction.escalated,
+    darkPatternCodes: Array.from(new Set(result.darkPatterns.map((dp) => dp.code))),
+    commitmentCategories: Array.from(new Set(result.commitments.map((c) => c.category))),
+    storeCreditTrap: result.commitments.some((c) => c.qualifier === "store_credit_only"),
+    bingoLines: bingo.lines,
+    runaroundScore: runaround.score,
+    outcome: options.outcome ?? "unknown",
+    recoveredUsd: Math.max(0, Number(options.recoveredUsd || 0)),
+  };
+}
+
+function buildSupportWrapped(
+  digests,
+  year = 2026,
+  hourlyRateUsd = 35){
+  const safeRate = Number.isFinite(hourlyRateUsd) && hourlyRateUsd > 0 ? hourlyRateUsd : 35;
+  const yearPrefix = `${year}-`;
+  const scoped = digests.filter((d) => !year || d.day.startsWith(yearPrefix));
+
+  const merchantStats = new Map();
+  const dpCounts = new Map();
+
+  let totalMs = 0;
+  let handoffRequests = 0;
+  let loopsDetected = 0;
+  let undisclosedOrLateAi = 0;
+  let darkPatterns = 0;
+  let storeCreditTraps = 0;
+  let recoveredUsd = 0;
+
+  for (const d of scoped) {
+    totalMs += Math.max(0, d.durationMs || 0);
+    handoffRequests += d.handoffRequests || 0;
+    if (d.handoffRequests >= 2 && !d.escalated) loopsDetected++;
+    if (d.transparencyStatus === "disclosed_late" || d.transparencyStatus === "not_disclosed") {
+      undisclosedOrLateAi++;
+    }
+    darkPatterns += d.darkPatternCodes.length;
+    if (d.storeCreditTrap) storeCreditTraps++;
+    recoveredUsd += d.recoveredUsd || 0;
+
+    if (d.merchant && d.merchant !== "unknown") {
+      const prev = merchantStats.get(d.merchant) || { sum: 0, count: 0 };
+      prev.sum += d.runaroundScore || 0;
+      prev.count += 1;
+      merchantStats.set(d.merchant, prev);
+    }
+
+    for (const code of d.darkPatternCodes) {
+      dpCounts.set(code, (dpCounts.get(code) || 0) + 1);
+    }
+  }
+
+  let hardestMerchant;
+  for (const [merchant, stat] of merchantStats.entries()) {
+    const avg = Math.round(stat.sum / stat.count);
+    if (!hardestMerchant || avg > hardestMerchant.avgRunaround) {
+      hardestMerchant = { merchant, avgRunaround: avg, sessions: stat.count };
+    }
+  }
+
+  let mostCommonDarkPattern;
+  let maxDp = 0;
+  for (const [code, cnt] of dpCounts.entries()) {
+    if (cnt > maxDp) {
+      maxDp = cnt;
+      mostCommonDarkPattern = code;
+    }
+  }
+
+  const totalMinutes = Math.round((totalMs / 60000) * 10) / 10;
+  const timeCostUsd = Math.round(((totalMs / 3600000) * safeRate) * 100) / 100;
+  recoveredUsd = Math.round(recoveredUsd * 100) / 100;
+
+  const badges = [];
+  if (loopsDetected >= 3) badges.push("Maze Survivor");
+  if (storeCreditTraps >= 2) badges.push("Voucher Dodger");
+  if (recoveredUsd >= 100) badges.push("Receipt Warrior");
+  if (undisclosedOrLateAi >= 2) badges.push("Bot Spotter");
+  if (scoped.some((d) => d.bingoLines > 0)) badges.push("Bot Bingo Winner");
+  if (badges.length === 0 && scoped.length > 0) badges.push("Evidence Keeper");
+
+  const headline =
+    scoped.length === 0
+      ? `No local ${year} support sessions recorded yet.`
+      : `In ${year}, you spent ${totalMinutes} min across ${scoped.length} support chat(s), requested a human ${handoffRequests} time(s), and flagged ${darkPatterns} dark pattern(s).`;
+
+  return {
+    year,
+    sessions: scoped.length,
+    merchants: merchantStats.size,
+    totalMinutes,
+    timeCostUsd,
+    handoffRequests,
+    loopsDetected,
+    undisclosedOrLateAi,
+    darkPatterns,
+    storeCreditTraps,
+    recoveredUsd,
+    hardestMerchant,
+    mostCommonDarkPattern,
+    badges,
+    headline,
+  };
+}
+
+function wrappedSvgEsc(str){
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/**
+ * Generates a self-contained, zero-PII, shareable Support Wrapped SVG card
+ * (100% locally generated; safe to post to HN / Reddit / X).
+ */
+function renderSupportWrappedSvg(wrapped){
+  const hardest = wrapped.hardestMerchant
+    ? `${wrapped.hardestMerchant.merchant} (Runaround ${wrapped.hardestMerchant.avgRunaround}/100)`
+    : "None yet";
+  const badgesLine = wrapped.badges.slice(0, 4).join("  ·  ") || "Local-First Consumer";
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="840" height="480" viewBox="0 0 840 480">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect width="840" height="480" rx="24" fill="url(#bg)"/>
+  <rect x="24" y="24" width="792" height="432" rx="18" fill="none" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1.5"/>
+  <text x="52" y="72" fill="#7dd3fc" font-family="ui-monospace,Menlo,monospace" font-size="14" font-weight="700" letter-spacing="2">LIVECHATLENS · 100% LOCAL · ZERO TRANSCRIPT DATA</text>
+  <text x="52" y="116" fill="#f8fafc" font-family="-apple-system,Inter,Segoe UI,sans-serif" font-size="34" font-weight="800">Support Chat Wrapped ${wrapped.year}</text>
+  <rect x="52" y="132" width="180" height="4" rx="2" fill="url(#accent)"/>
+
+  <rect x="52" y="160" width="175" height="96" rx="12" fill="#0f172a" stroke="#334155"/>
+  <text x="68" y="190" fill="#94a3b8" font-family="-apple-system,sans-serif" font-size="12">TIME IN SUPPORT</text>
+  <text x="68" y="226" fill="#38bdf8" font-family="-apple-system,sans-serif" font-size="28" font-weight="800">${wrapped.totalMinutes} min</text>
+  <text x="68" y="245" fill="#64748b" font-family="ui-monospace,monospace" font-size="11">~$${wrapped.timeCostUsd.toFixed(2)} time cost</text>
+
+  <rect x="241" y="160" width="175" height="96" rx="12" fill="#0f172a" stroke="#334155"/>
+  <text x="257" y="190" fill="#94a3b8" font-family="-apple-system,sans-serif" font-size="12">HUMAN REQUESTS</text>
+  <text x="257" y="226" fill="#fbbf24" font-family="-apple-system,sans-serif" font-size="28" font-weight="800">${wrapped.handoffRequests}</text>
+  <text x="257" y="245" fill="#64748b" font-family="ui-monospace,monospace" font-size="11">${wrapped.loopsDetected} loop(s) detected</text>
+
+  <rect x="430" y="160" width="175" height="96" rx="12" fill="#0f172a" stroke="#334155"/>
+  <text x="446" y="190" fill="#94a3b8" font-family="-apple-system,sans-serif" font-size="12">DARK PATTERNS</text>
+  <text x="446" y="226" fill="#fb7185" font-family="-apple-system,sans-serif" font-size="28" font-weight="800">${wrapped.darkPatterns}</text>
+  <text x="446" y="245" fill="#64748b" font-family="ui-monospace,monospace" font-size="11">${wrapped.undisclosedOrLateAi} late/hidden AI</text>
+
+  <rect x="619" y="160" width="169" height="96" rx="12" fill="#0f172a" stroke="#334155"/>
+  <text x="635" y="190" fill="#94a3b8" font-family="-apple-system,sans-serif" font-size="12">RECOVERED</text>
+  <text x="635" y="226" fill="#34d399" font-family="-apple-system,sans-serif" font-size="28" font-weight="800">$${wrapped.recoveredUsd.toFixed(0)}</text>
+  <text x="635" y="245" fill="#64748b" font-family="ui-monospace,monospace" font-size="11">${wrapped.storeCreditTraps} voucher trap(s)</text>
+
+  <rect x="52" y="276" width="736" height="84" rx="12" fill="#1e293b" fill-opacity="0.7" stroke="#475569" stroke-opacity="0.5"/>
+  <text x="72" y="306" fill="#94a3b8" font-family="-apple-system,sans-serif" font-size="12">TOUGHEST SUPPORT EXPERIENCE</text>
+  <text x="72" y="336" fill="#f8fafc" font-family="-apple-system,sans-serif" font-size="20" font-weight="700">${wrappedSvgEsc(hardest)}</text>
+
+  <text x="52" y="398" fill="#6ee7b7" font-family="ui-monospace,Menlo,monospace" font-size="14" font-weight="600">${wrappedSvgEsc(badgesLine)}</text>
+  <text x="52" y="432" fill="#64748b" font-family="ui-monospace,Menlo,monospace" font-size="12">${wrapped.sessions} session(s) · ${wrapped.merchants} merchant(s) · github.com/waterdolphinkiller/livechatlens</text>
+</svg>`;
+}
+
+function buildMerchantMemory(
+  digests,
+  merchantOrUrl){
+  const merchant = merchantOrUrl.includes("://")
+    ? copilotMerchantFromUrl(merchantOrUrl)
+    : merchantOrUrl.toLowerCase().replace(/^www\./, "");
+
+  const past = digests
+    .filter((d) => d.merchant === merchant && merchant !== "unknown")
+    .sort((a, b) => b.startedAt - a.startedAt);
+
+  if (past.length === 0) {
+    return {
+      merchant,
+      previousSessions: 0,
+      openPromises: 0,
+      storeCreditTraps: 0,
+      avgRunaround: 0,
+      summary: `First recorded support session with ${merchant}.`,
+    };
+  }
+
+  const openPromises = past.filter(
+    (d) =>
+      d.commitmentCategories.length > 0 &&
+      (d.outcome === "unknown" || d.outcome === "pending")
+  ).length;
+  const storeCreditTraps = past.filter((d) => d.storeCreditTrap).length;
+  const avgRunaround = Math.round(
+    past.reduce((acc, d) => acc + (d.runaroundScore || 0), 0) / past.length
+  );
+  const lastSeenAt = past[0]?.startedAt;
+  const lastDay = past[0]?.day || "recently";
+
+  const parts = [`${past.length} prior session(s) with ${merchant} (last: ${lastDay}, avg runaround ${avgRunaround}/100).`];
+  if (openPromises > 0) {
+    parts.push(`${openPromises} prior session(s) still have unconfirmed/pending promises.`);
+  }
+  if (storeCreditTraps > 0) {
+    parts.push(`Store-credit trap seen ${storeCreditTraps} time(s) previously.`);
+  }
+
+  return {
+    merchant,
+    previousSessions: past.length,
+    lastSeenAt,
+    openPromises,
+    storeCreditTraps,
+    avgRunaround,
+    summary: parts.join(" "),
+  };
+}
+
+/**
+ * Computes actionable consumer follow-up deadlines from promised SLAs plus
+ * standard US billing-dispute windows (FCBA 60-day billing-error reminder &
+ * 120-day card-network dispute reminder). Informational only — not legal advice.
+ */
+function buildFollowUpDeadlines(
+  session,
+  result){
+  const baseTs = session.startedAt || Date.now();
+  const deadlines = [];
+
+  let promisedCalendarDays;
+  let promiseBasis = "";
+
+  for (const turn of session.turns) {
+    if (!copilotIsResponder(turn)) continue;
+    const norm = copilotNorm(turn);
+    const m = PROMISED_DAYS_RE.exec(norm);
+    if (m && m[1]) {
+      const n = Number(m[1]);
+      if (Number.isFinite(n) && n >= 1 && n <= 30) {
+        const isBusiness = Boolean(m[2]);
+        // Approximate business days as ceil(n * 7 / 5) calendar days
+        const calDays = isBusiness ? Math.ceil((n * 7) / 5) : n;
+        if (promisedCalendarDays === undefined || calDays > promisedCalendarDays) {
+          promisedCalendarDays = calDays;
+          promiseBasis = `Responder quoted "${m[0]}" in turn ${turn.id}.`;
+        }
+      }
+    }
+  }
+
+  if (promisedCalendarDays !== undefined) {
+    deadlines.push({
+      id: "dl-merchant-sla",
+      title: `Check merchant promised SLA (+${promisedCalendarDays}d)`,
+      dueAt: baseTs + promisedCalendarDays * DAY_MS,
+      basis: promiseBasis,
+      kind: "merchant_promise",
+    });
+  }
+
+  if (result.commitments.length > 0 || result.handoffFriction.detected) {
+    deadlines.push({
+      id: "dl-fcba-60",
+      title: "US FCBA 60-day billing-error window (from statement date)",
+      dueAt: baseTs + 60 * DAY_MS,
+      basis:
+        "Reference reminder based on session date; verify your exact credit-card statement date (not legal advice).",
+      kind: "fcba_billing_error",
+    });
+    deadlines.push({
+      id: "dl-network-120",
+      title: "Card-network dispute reference window (~120 days)",
+      dueAt: baseTs + 120 * DAY_MS,
+      basis:
+        "Typical Visa/Mastercard/Amex dispute reference window from transaction or expected delivery date.",
+      kind: "network_dispute_window",
+    });
+  }
+
+  return deadlines;
+}
+
+/**
+ * D5 — Builds a zero-transcript, structured entry suitable for community PR
+ * submission to the public 2027 US Live-Chat AI Transparency Index.
+ */
+function buildTransparencyIndexEntry(
+  session,
+  result,
+  merchantOverride){
+  const merchant = merchantOverride || copilotMerchantFromUrl(session.pageUrl);
+  return {
+    merchant,
+    platformId: session.platformId,
+    verdict: result.label,
+    transparencyStatus: result.transparencyAudit.status,
+    disclosedFirstTurn: result.transparencyAudit.status === "disclosed_first_turn",
+    handoffRequests: result.handoffFriction.requestCount,
+    routedToHuman: result.handoffFriction.escalated,
+    darkPatternCodes: Array.from(new Set(result.darkPatterns.map((d) => d.code))),
+    receiptSha256: result.receipt.sha256,
+  };
+}
+
+
+// --- packages/core/dist/copilot/index.mjs ---
+
+
+
+
+
+
+/**
+ * Orchestrates the v2.2 Consumer Copilot layer on top of an existing AnalysisResult.
+ * Strictly read-only and additive — never mutates verdict, evidence, or receipt hashes.
+ */
+function buildCopilotReport(
+  session,
+  result,
+  options = {}){
+  const exitGuard = assessExitReadiness(session, result);
+  const promiseLocks = buildPromiseLockChain(result.commitments, options.firstSeenAt);
+  const agentInjection = detectAgentPromptInjection(session);
+  const mandate = evaluateConsumerMandate(session, result, options.mandate);
+  const escapeRoute = buildEscapeRoutePlan(session, result, options.now);
+  const bingo = scoreBotBingo(session);
+  const timeCost = computeTimeCost(session, options.hourlyRateUsd ?? 35);
+  const runaround = computeRunaroundScore(result, bingo, timeCost);
+  const policy = options.policySnapshot
+    ? compareChatWithPolicy(session, result, options.policySnapshot)
+    : undefined;
+
+  return {
+    copilotVersion: "2.2.0",
+    exitGuard,
+    promiseLocks,
+    agentInjection,
+    mandate,
+    escapeRoute,
+    bingo,
+    timeCost,
+    runaround,
+    policy,
+  };
 }
 
 
@@ -3805,6 +5537,26 @@ const BENCHMARK_FIXTURES = [
     createRedactedExcerpt,
     sha256Hex,
     buildDefensePrompts,
+    assessExitReadiness,
+    PROMISE_LOCK_GENESIS,
+    promiseLockKey,
+    buildPromiseLockChain,
+    verifyPromiseLockChain,
+    extractPolicyTerms,
+    compareChatWithPolicy,
+    detectAgentPromptInjection,
+    evaluateConsumerMandate,
+    buildEscapeRoutePlan,
+    scoreBotBingo,
+    computeTimeCost,
+    computeRunaroundScore,
+    buildSessionDigest,
+    buildSupportWrapped,
+    renderSupportWrappedSvg,
+    buildMerchantMemory,
+    buildFollowUpDeadlines,
+    buildTransparencyIndexEntry,
+    buildCopilotReport,
     BENCHMARK_FIXTURES,
   };
 })();

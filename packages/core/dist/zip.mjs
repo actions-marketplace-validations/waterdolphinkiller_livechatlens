@@ -1,7 +1,6 @@
 
 import { sha256BytesHex, sha256Hex } from "./hash.mjs";
 import { buildChargebackNarrative, formatDisputeEvidenceHtml } from "./dispute.mjs";
-
 import { buildDisputeEvidencePdf } from "./pdf.mjs";
 import { buildRegulatoryComplaintPacket } from "./regulatory.mjs";
 import { formatSanitizedReceiptMarkdown } from "./fusion.mjs";
@@ -211,6 +210,37 @@ export function buildSealedEvidenceZip(
     coreEntries.push({
       name: "timestamp.tsr",
       data: options.tsaTokenBytes,
+    });
+  }
+
+  if (options.copilotReport) {
+    coreEntries.push({
+      name: "copilot-report.json",
+      data: encoder.encode(JSON.stringify(options.copilotReport, null, 2)),
+    });
+    if (options.copilotReport.promiseLocks.locks.length > 0) {
+      coreEntries.push({
+        name: "promise-locks.json",
+        data: encoder.encode(JSON.stringify(options.copilotReport.promiseLocks, null, 2)),
+      });
+    }
+  }
+
+  if (options.policySnapshot && options.policySnapshot.text) {
+    const snapHeader = [
+      `Captured Policy URL: ${options.copilotReport?.policy?.snapshotUrlRedacted ?? options.policySnapshot.url}`,
+      `Captured At (UTC): ${zipSafeIso(options.policySnapshot.capturedAt)}`,
+      options.copilotReport?.policy?.snapshotSha256
+        ? `Policy Snapshot SHA-256: ${options.copilotReport.policy.snapshotSha256}`
+        : "",
+      "---",
+      options.policySnapshot.text,
+    ]
+      .filter(Boolean)
+      .join("\n");
+    coreEntries.push({
+      name: "policy-snapshot.txt",
+      data: encoder.encode(snapHeader),
     });
   }
 

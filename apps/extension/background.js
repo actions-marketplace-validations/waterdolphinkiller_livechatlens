@@ -36,6 +36,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  if (message?.type === "LCL_CAPTURE_POLICY_SNAPSHOT") {
+    handleCapturePolicySnapshot(message.tabId)
+      .then((res) => sendResponse(res))
+      .catch((err) => sendResponse({ ok: false, error: String(err?.message || err) }));
+    return true;
+  }
+
   if (message?.type === "LCL_SESSION_UPDATE") {
     chrome.runtime.sendMessage({
       type: "LCL_PANEL_SNAPSHOT",
@@ -100,4 +107,29 @@ async function handleStopInspect(explicitTabId) {
   }
   if (!tabId) return;
   await chrome.tabs.sendMessage(tabId, { type: "LCL_END_OBSERVING" }).catch(() => {});
+}
+
+async function handleCapturePolicySnapshot(explicitTabId) {
+  let tabId = explicitTabId;
+  if (!tabId) {
+    const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    tabId = activeTab?.id;
+  }
+  if (!tabId) {
+    return { ok: false, error: "No active tab found." };
+  }
+  const results = await chrome.scripting.executeScript({
+    target: { tabId },
+    func: () => ({
+      url: location.href,
+      title: document.title || "",
+      capturedAt: Date.now(),
+      text: ((document.body && (document.body.innerText || document.body.textContent)) || "").slice(0, 60000),
+    }),
+  });
+  const snap = results?.[0]?.result;
+  if (!snap || !snap.text) {
+    return { ok: false, error: "Could not read text from the active tab." };
+  }
+  return { ok: true, snapshot: snap };
 }

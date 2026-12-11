@@ -359,6 +359,25 @@
           },
         });
       }
+
+      // v2.2 A1: Detect chat-closing UI (CSAT survey or disabled composer input)
+      const csatNode = querySelectorDeep(
+        container,
+        "[data-csat], .csat, .rating-survey, [data-chat-closed]"
+      ).node;
+      const inputs = querySelectorAllDeep(container, "textarea, input").nodes;
+      const hasDisabledComposer = inputs.some(
+        (inp) => inp.getAttribute && (inp.getAttribute("disabled") !== null || inp.getAttribute("aria-disabled") === "true")
+      );
+      if (csatNode || hasDisabledComposer) {
+        eventMemory.set("evt-chat-closing", {
+          id: "evt-chat-closing",
+          type: "unknown",
+          observedAt: Date.now(),
+          label: csatNode ? "Satisfaction survey / closing UI visible" : "Chat input disabled",
+          metadata: { chatClosing: true },
+        });
+      }
     }
 
     messageNodes.forEach((node, idx) => {
@@ -393,6 +412,30 @@
 
       if (node.querySelector("img.agent-avatar, [data-human-avatar='true']")) {
         metadata.hasHumanAvatar = true;
+      }
+
+      // v2.2 C2: Capture zero-opacity / 0px / hidden-element text inside support bubbles
+      // (used by Agent Prompt Injection Guard — never alters core identity verdict)
+      const hiddenSnippets = [];
+      const descendants = node.querySelectorAll ? node.querySelectorAll("*") : [];
+      for (const child of descendants) {
+        if (!child || !child.textContent) continue;
+        const cTxt = child.textContent.trim();
+        if (cTxt.length < 12) continue;
+        const cs = window.getComputedStyle(child);
+        const effOp = computeEffectiveOpacity(child);
+        const fsPx = parseFloat(cs.fontSize);
+        const isHidden =
+          cs.display === "none" ||
+          cs.visibility === "hidden" ||
+          effOp <= 0.05 ||
+          (Number.isFinite(fsPx) && fsPx <= 1);
+        if (isHidden) {
+          hiddenSnippets.push(cTxt.slice(0, 300));
+        }
+      }
+      if (hiddenSnippets.length > 0) {
+        metadata.hiddenText = hiddenSnippets.join(" ").slice(0, 500);
       }
 
       const stableId =
