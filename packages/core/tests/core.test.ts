@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   analyzeConversation,
+  detectDisclosureSignals,
   assessAb1609,
   AB1609_SCOPE,
   ISSUER_PROFILES,
@@ -64,6 +65,41 @@ describe("LiveChatLens Core Engine (v1.0.0-rc1)", () => {
       assert.match(result.receipt.sha256, /^[0-9a-f]{64}$/, "Must generate 64-char SHA-256 digest");
     });
   }
+
+  it("preserves multilingual agent labels and names containing ai", () => {
+    const session = parseTranscriptText(
+      "System: Please wait.\nLive Agent Aina: Hi\n客服专员 · Aina: 您好\n" +
+      "Pegawai Khidmat Aina: Hai\nAina: Hi\nAI: Hi\n智能客服: 您好\nPembantu AI: Hai"
+    );
+    assert.deepEqual(session.turns.slice(1).map(t => t.role), [
+      "support_agent", "support_agent", "support_agent", "unknown", "assistant", "assistant", "assistant",
+    ]);
+  });
+
+  it("ordinary_notices_are_not_ai_disclosures", () => {
+    for (const text of ["Please wait.", "Please check your email", "AI feature unavailable", "我是 Aina"]) {
+      const session = parseTranscriptText("System: " + text);
+      assert.equal(session.observedEvents.some(e => e.type === "ai_disclosure_banner"), false, text);
+      assert.equal(detectDisclosureSignals(session).evidence.some(e => e.strength === "direct"), false, text);
+    }
+  });
+
+  it("links disclosure evidence to its notice, redacts excerpts and keeps transfers separate", () => {
+    const powered = parseTranscriptText("System: You are chatting with an AI-powered assistant.");
+    assert.ok(powered.observedEvents.some(e => e.type === "ai_disclosure_banner"));
+    const session = parseTranscriptText(
+      "System: You are chatting with an AI assistant. Contact test@example.com\n" +
+      "System: Transferring you to a live agent."
+    );
+    assert.deepEqual(session.observedEvents.slice(1).map(e => e.type), ["ai_disclosure_banner", "handoff_started"]);
+    const { evidence } = detectDisclosureSignals(session);
+    const banner = evidence.find(e => e.code === "AI_DISCLOSURE_BANNER_VISIBLE");
+    assert.ok(banner);
+    assert.equal(banner.source, "visible_ui");
+    assert.deepEqual(banner.turnIds, ["t1"]);
+    assert.ok(banner.excerptRedacted?.includes("[REDACTED_EMAIL]"));
+    assert.equal(JSON.stringify(evidence).includes("test@example.com"), false);
+  });
 
   it("is strictly deterministic for identical inputs", () => {
     const sample = BENCHMARK_FIXTURES[0];

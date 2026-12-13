@@ -4,11 +4,14 @@ import type {
   ConversationTurn,
   SpeakerRole,
 } from "./types.js";
+import { isExplicitDisclosure } from "./signals/disclosure.js";
+import { normalizeForDetection } from "./sanitizer.js";
 
 const VISITOR_LABELS = /^(?:me|user|customer|visitor|you|client|我|用户|顾客|访客|买家|saya|pelanggan)$/i;
 const SYSTEM_LABELS = /^(?:system|notice|banner|info|系统|提示|系统提示|notis|sistem)$/i;
-const AI_LABELS = /\b(?:ai|bot|assistant|virtual|fin\s*ai|chatbot)\b|(?:AI|智能|机器|助手|Pembantu\s*AI)/i;
+const AI_LABELS = /\b(?:ai|bot|assistant|virtual|fin\s*ai|chatbot|pembantu\s*ai)\b|智能|机器|助手/i;
 const AGENT_LABELS = /\b(?:live\s+agent|human\s+agent|support\s+specialist|customer\s+care\s+officer|representative|advisor)\b|(?:人工客服|真人客服|客服专员|pegawai\s+khidmat)/i;
+const HANDOFF_NOTICE = /\b(?:transfer(?:ring|red)?|connect(?:ing|ed)|handoff)\s+(?:you\s+)?to\s+(?:an?\s+)?(?:human|live|agent|representative|support)\b|\b(?:transfer|handoff) (?:started|initiated|in progress)\b|转接|(?:人工客服|真人客服).{0,6}已加入|(?:menyambungkan anda|dipindahkan) kepada pegawai/i;
 
 const LINE_PATTERN =
   /^(?:\[(\d{1,2}:\d{2}(?::\d{2})?)\]\s*)?([^:：\n]{1,42})[:：]\s*(.+)$/;
@@ -73,12 +76,13 @@ export function parseTranscriptText(
       const ts = parseClockOffsetMs(clock, startedAt, i + 1);
 
       if (role === "system") {
-        const lower = text.toLowerCase();
-        if (/(?:ai|virtual|automated|智能|人工|transfer|handoff|转接)/i.test(lower)) {
-          const isHandoff = /(?:transfer|handoff|human|live\s+agent|转接|人工客服|pegawai)/i.test(text);
+        const normalized = normalizeForDetection(text);
+        const isHandoff = HANDOFF_NOTICE.test(normalized);
+        if (isHandoff || isExplicitDisclosure(normalized)) {
           observedEvents.push({
             id: `evt-sys-${evtSeq++}`,
             type: isHandoff ? "handoff_started" : "ai_disclosure_banner",
+            turnId: `t${turnSeq}`,
             observedAt: ts,
             label: rawLabel,
             details: text,
