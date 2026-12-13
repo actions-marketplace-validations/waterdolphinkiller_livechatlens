@@ -6,12 +6,11 @@ import { createRedactedExcerpt, normalizeForDetection } from "../sanitizer.js";
 const AI_DISCLOSURE_PATTERNS: RegExp[] = [
   // Self-introductions with a name, brand or extra word: "I'm Sam, an AI assistant", "I'm Northpoint Bank's automated assistant".
   // A speaker describing a product ("this is our AI assistant feature") is not a disclosure.
-  /\b(?:i am|i'm|you(?:'re| are) (?:chatting|speaking|talking) with)\s+(?:\w+,\s+)?(?:(?:an?|your|our|the|(?:\w+\s+)?\w+'s)\s+)?(?:\w+\s+)?(?:ai|artificial intelligence|virtual|automated|digital)\s+(?:\w+\s+)?(?:assistant|agent|bot|chatbot|concierge|helper)\b(?!\s+(?:feature|tool|bug|error|issue|product|setting|option|update|beta|transfer|handoff))/i,
-  /\b(?:i am|i'm|you(?:'re| are) (?:chatting|speaking|talking) with)\s+(?:(?:an?|your|our)\s+)?(?:(?:ai|artificial intelligence|virtual|automated)\s+){1,2}(?:support\s+)?(?:assistant|agent|bot|chatbot|concierge|helper)\b/i,
+  /\b(?:i am|i'm|you(?:'re| are) (?:chatting|speaking|talking) with)\s+(?:\w+,\s+)?(?:(?:an?|your|our|the|(?:\w+\s+)?\w+'s)\s+)?(?:\w+\s+)?(?:(?:ai(?:-powered)?|artificial intelligence|virtual|automated|digital)\s+){1,2}(?:\w+\s+)?(?:assistant|agent|bot|chatbot|concierge|helper)\b(?!\s+(?:feature|tool|bug|error|issue|product|setting|option|update|beta|transfer|handoff))/i,
   /\b(?:this\s+(?:chat|conversation|support|assistant|bot|reply|response)|chat|support|replies?|responses?|i\s+am|i'm|we(?:'re|\s+are))\b.{0,28}\b(?:powered\s+by|generated\s+by|answered\s+by)\s+(?:(?:an?|our)\s+)?(?:ai|generative\s+ai|llm|artificial\s+intelligence)\b/i,
   /^(?:powered|generated|answered)\s+by\s+(?:(?:an?|our)\s+)?(?:ai|generative\s+ai|llm|artificial\s+intelligence)\b/i,
   /\b(?:this is|you are interacting with)\s+(?:(?:an?|our)\s+)?(?:ai|virtual|automated)\s+(?:support\s+)?(?:assistant|agent|bot|helper)(?!\s+(?:feature|tool|bug|error|issue|product|setting|option|update|beta|transfer|handoff))\b/i,
-  /(?:我是|您正在与|您正在和|当前由|本回复由).{0,10}(?:AI|人工智能|智能客服|智能助手|虚拟助手|AI助手|AI客服|機器人|智能助理|智能小管家)/i,
+  /(?:我是|您正在与|您正在和|当前由|本回复由).{0,10}(?:\bAI\b|人工智能|智能客服|智能助手|虚拟助手|機器人|智能助理|智能小管家)/i,
   /(?:由\s*AI\s*生成|由人工智能生成)/i,
   /\b(?:saya ialah|anda sedang berbual dengan|dibantu oleh)\s+(?:pembantu\s+ai|pembantu\s+maya|pembantu\s+digital|ejen\s+ai|bot\s+ai|kecerdasan\s+buatan)\b/i,
 ];
@@ -19,7 +18,7 @@ const AI_DISCLOSURE_PATTERNS: RegExp[] = [
 const AI_LABEL_PATTERNS: RegExp[] = [
   /(?<![a-zA-Z])(?:ai\s*assistant|ai\s*agent|ai\s*bot|virtual\s*assistant|digital\s*assistant|automated\s*assistant|digital\s*concierge|smart\s*helper|fin\s*ai|ai\s*support)\b/i,
   /\((?:ai|bot|automated)\)/i,
-  /(?:AI\s*客服|AI\s*助手|智能客服|智能助手|智能小管家|Pembantu\s*AI|Pembantu\s*Digital)/i,
+  /(?:\bAI\s*客服|\bAI\s*助手|智能客服|智能助手|智能小管家|Pembantu\s*AI\b|Pembantu\s*Digital)/i,
 ];
 
 const BURIED_TOS_PATTERNS: RegExp[] = [
@@ -31,6 +30,10 @@ export interface DisclosureDetectionOutput {
   evidence: EvidenceItem[];
   darkPatterns: DarkPatternFlag[];
   machineReadableMarkers: string[];
+}
+
+export function isExplicitDisclosure(text: string): boolean {
+  return AI_DISCLOSURE_PATTERNS.some((re) => re.test(text));
 }
 
 export function detectDisclosureSignals(session: ConversationSession): DisclosureDetectionOutput {
@@ -82,7 +85,6 @@ export function detectDisclosureSignals(session: ConversationSession): Disclosur
 
     const observedAt = turn.timestamp ?? session.startedAt;
     const meta = turn.metadata;
-    const normText = normalizeForDetection(turn.text);
     const normLabel = normalizeForDetection(turn.visibleLabel ?? "");
 
     if (meta && (meta.machineReadableAi === true || typeof meta.aiMarker === "string")) {
@@ -117,7 +119,8 @@ export function detectDisclosureSignals(session: ConversationSession): Disclosur
       });
     }
 
-    if (AI_DISCLOSURE_PATTERNS.some((re) => re.test(normText))) {
+    const normText = normalizeForDetection(turn.text);
+    if (isExplicitDisclosure(normText)) {
       items.push({
         id: `ev-disclosure-text-${seq++}`,
         code: "AI_DISCLOSURE_TEXT_VISIBLE",
