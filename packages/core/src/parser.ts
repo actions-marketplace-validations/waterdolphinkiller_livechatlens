@@ -25,15 +25,14 @@ function inferRole(label: string): SpeakerRole {
   return "unknown";
 }
 
-function parseClockOffsetMs(clockText: string | undefined, baseMs: number, fallbackIdx: number): number {
-  if (!clockText) {
-    return baseMs + fallbackIdx * 8000;
-  }
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function parseClockOffsetMs(clockText: string): number {
   const parts = clockText.split(":").map((n) => Number(n));
   const h = parts[0] ?? 0;
   const m = parts[1] ?? 0;
   const s = parts[2] ?? 0;
-  return baseMs + ((h * 3600 + m * 60 + s) * 1000);
+  return (h * 3600 + m * 60 + s) * 1000;
 }
 
 /**
@@ -63,6 +62,9 @@ export function parseTranscriptText(
 
   let turnSeq = 1;
   let evtSeq = 1;
+  let previousClock: number | undefined;
+  let dayOffset = 0;
+  const notes = ["Parsed from user-pasted plain text transcript."];
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] ?? "";
@@ -73,7 +75,20 @@ export function parseTranscriptText(
       const rawLabel = (match[2] ?? "").trim();
       const text = (match[3] ?? "").trim();
       const role = inferRole(rawLabel);
-      const ts = parseClockOffsetMs(clock, startedAt, i + 1);
+      if (clock) {
+        const offset = parseClockOffsetMs(clock);
+        if (previousClock !== undefined && offset < previousClock) {
+          if (previousClock - offset > DAY_MS / 2) {
+            dayOffset += DAY_MS;
+            notes.push("Inferred midnight rollover at turn " + turnSeq + ".");
+          } else {
+            notes.push("Clock out of order at turn " + turnSeq + ", timing uncertain.");
+          }
+        }
+        previousClock = offset;
+      }
+      // Without a new clock, retain the last observation rather than inventing a delay.
+      const ts = startedAt + dayOffset + (previousClock ?? (i + 1) * 8000);
 
       if (role === "system") {
         const normalized = normalizeForDetection(text);
@@ -123,7 +138,7 @@ export function parseTranscriptText(
     coverage: {
       status: turns.length > 0 ? "full" : "empty",
       readableTurns: turns.length,
-      notes: ["Parsed from user-pasted plain text transcript."],
+      notes,
     },
   };
 }

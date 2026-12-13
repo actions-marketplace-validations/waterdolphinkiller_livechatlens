@@ -101,6 +101,28 @@ describe("LiveChatLens Core Engine (v1.0.0-rc1)", () => {
     assert.equal(JSON.stringify(evidence).includes("test@example.com"), false);
   });
 
+  it("transcript_midnight_rollover", () => {
+    const session = parseTranscriptText("[23:59] Me: Hello\n[00:01] Agent: Hello", { startedAt: 0 });
+    assert.deepEqual(session.turns.map(t => t.timestamp), [86340000, 86460000]);
+    assert.match(session.coverage.notes?.join(" ") ?? "", /midnight/i);
+
+    const repeated = parseTranscriptText(
+      "[23:59:59] Me: Hello\nAgent: Hi\n[00:00:01] System: Transferring you to a live agent.\n" +
+      "[23:59:59] Me: Hello\n[00:00:01] System: You are chatting with an AI assistant.",
+      { startedAt: 0 }
+    );
+    assert.deepEqual(repeated.turns.map(t => t.timestamp), [86399000, 86399000, 86401000, 172799000, 172801000]);
+    assert.deepEqual(repeated.observedEvents.slice(1).map(e => e.observedAt), [86401000, 172801000]);
+  });
+
+  it("keeps tied, out-of-order and clockless transcripts on their original day", () => {
+    const tied = parseTranscriptText("[10:00] Me: Hi\n[10:00] Agent: Hi\n[09:59] Me: Bye", { startedAt: 0 });
+    assert.deepEqual(tied.turns.map(t => t.timestamp), [36000000, 36000000, 35940000]);
+    assert.match(tied.coverage.notes?.join(" ") ?? "", /out of order/i);
+    const clockless = parseTranscriptText("Me: Hi\nAgent: Hi", { startedAt: 0 });
+    assert.deepEqual(clockless.turns.map(t => t.timestamp), [8000, 16000]);
+  });
+
   it("is strictly deterministic for identical inputs", () => {
     const sample = BENCHMARK_FIXTURES[0];
     assert.ok(sample);
