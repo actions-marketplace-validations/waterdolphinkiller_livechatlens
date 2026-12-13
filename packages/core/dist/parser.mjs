@@ -1,8 +1,17 @@
 
+import { isExplicitDisclosure } from "./signals/disclosure.mjs";
+import { normalizeForDetection } from "./sanitizer.mjs";
+
 const VISITOR_LABELS = /^(?:me|user|customer|visitor|you|client|我|用户|顾客|访客|买家|saya|pelanggan)$/i;
 const SYSTEM_LABELS = /^(?:system|notice|banner|info|系统|提示|系统提示|notis|sistem)$/i;
-const AI_LABELS = /\b(?:ai|bot|assistant|virtual|fin\s*ai|chatbot)\b|(?:AI|智能|机器|助手|Pembantu\s*AI)/i;
+const AI_LABELS = /\b(?:ai|bot|assistant|virtual|fin\s*ai|chatbot|pembantu\s*ai)\b|智能|机器|助手/i;
 const AGENT_LABELS = /\b(?:live\s+agent|human\s+agent|support\s+specialist|customer\s+care\s+officer|representative|advisor)\b|(?:人工客服|真人客服|客服专员|pegawai\s+khidmat)/i;
+const HANDOFF_NOTICES = [
+  /\b(?:transfer(?:ring|red)?|connect(?:ing|ed)|handoff)\s+(?:you\s+)?to\s+(?:an?\s+)?(?:(?:human|live)\s+)?(?:(?:customer\s+service|support)\s+)?(?:agent|representative|specialist)\b/i,
+  /\b(?:transfer|handoff) (?:started|initiated|in progress)\b/i,
+  /转接|(?:人工客服|真人客服).{0,6}已加入/,
+  /(?:menyambungkan anda|dipindahkan) kepada pegawai/i,
+];
 
 const LINE_PATTERN =
   /^(?:\[(\d{1,2}:\d{2}(?::\d{2})?)\]\s*)?([^:：\n]{1,42})[:：]\s*(.+)$/;
@@ -16,15 +25,14 @@ function inferRole(label){
   return "unknown";
 }
 
-function parseClockOffsetMs(clockText, baseMs, fallbackIdx){
-  if (!clockText) {
-    return baseMs + fallbackIdx * 8000;
-  }
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function parseClockOffsetMs(clockText){
   const parts = clockText.split(":").map((n) => Number(n));
   const h = parts[0] ?? 0;
   const m = parts[1] ?? 0;
   const s = parts[2] ?? 0;
-  return baseMs + ((h * 3600 + m * 60 + s) * 1000);
+  return (h * 3600 + m * 60 + s) * 1000;
 }
 
 /**
@@ -53,6 +61,9 @@ export function parseTranscriptText(
 
   let turnSeq = 1;
   let evtSeq = 1;
+  let previousClock;
+  let dayOffset = 0;
+  const notes = ["Parsed from user-pasted plain text transcript."];
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] ?? "";
@@ -63,15 +74,29 @@ export function parseTranscriptText(
       const rawLabel = (match[2] ?? "").trim();
       const text = (match[3] ?? "").trim();
       const role = inferRole(rawLabel);
-      const ts = parseClockOffsetMs(clock, startedAt, i + 1);
+      if (clock) {
+        const offset = parseClockOffsetMs(clock);
+        if (previousClock !== undefined && offset < previousClock) {
+          if (previousClock - offset > DAY_MS / 2) {
+            dayOffset += DAY_MS;
+            notes.push("Inferred midnight rollover at turn " + turnSeq + ".");
+          } else {
+            notes.push("Clock out of order at turn " + turnSeq + ", timing uncertain.");
+          }
+        }
+        previousClock = offset;
+      }
+      // Without a new clock, retain the last observation rather than inventing a delay.
+      const ts = startedAt + dayOffset + (previousClock ?? (i + 1) * 8000);
 
       if (role === "system") {
-        const lower = text.toLowerCase();
-        if (/(?:ai|virtual|automated|智能|人工|transfer|handoff|转接)/i.test(lower)) {
-          const isHandoff = /(?:transfer|handoff|human|live\s+agent|转接|人工客服|pegawai)/i.test(text);
+        const normalized = normalizeForDetection(text);
+        const isHandoff = HANDOFF_NOTICES.some((re) => re.test(normalized));
+        if (isHandoff || isExplicitDisclosure(normalized)) {
           observedEvents.push({
             id: `evt-sys-${evtSeq++}`,
             type: isHandoff ? "handoff_started" : "ai_disclosure_banner",
+            turnId: `t${turnSeq}`,
             observedAt: ts,
             label: rawLabel,
             details: text,
@@ -112,7 +137,7 @@ export function parseTranscriptText(
     coverage: {
       status: turns.length > 0 ? "full" : "empty",
       readableTurns: turns.length,
-      notes: ["Parsed from user-pasted plain text transcript."],
+      notes,
     },
   };
 }
