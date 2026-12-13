@@ -6,8 +6,7 @@ import { createRedactedExcerpt, normalizeForDetection } from "../sanitizer.mjs";
 const AI_DISCLOSURE_PATTERNS = [
   // Self-introductions with a name, brand or extra word: "I'm Sam, an AI assistant", "I'm Northpoint Bank's automated assistant".
   // A speaker describing a product ("this is our AI assistant feature") is not a disclosure.
-  /\b(?:i am|i'm|you(?:'re| are) (?:chatting|speaking|talking) with)\s+(?:\w+,\s+)?(?:(?:an?|your|our|the|(?:\w+\s+)?\w+'s)\s+)?(?:\w+\s+)?(?:ai(?:-powered)?|artificial intelligence|virtual|automated|digital)\s+(?:\w+\s+)?(?:assistant|agent|bot|chatbot|concierge|helper)\b(?!\s+(?:feature|tool|bug|error|issue|product|setting|option|update|beta|transfer|handoff))/i,
-  /\b(?:i am|i'm|you(?:'re| are) (?:chatting|speaking|talking) with)\s+(?:(?:an?|your|our)\s+)?(?:(?:ai|artificial intelligence|virtual|automated)\s+){1,2}(?:support\s+)?(?:assistant|agent|bot|chatbot|concierge|helper)\b/i,
+  /\b(?:i am|i'm|you(?:'re| are) (?:chatting|speaking|talking) with)\s+(?:\w+,\s+)?(?:(?:an?|your|our|the|(?:\w+\s+)?\w+'s)\s+)?(?:\w+\s+)?(?:(?:ai(?:-powered)?|artificial intelligence|virtual|automated|digital)\s+){1,2}(?:\w+\s+)?(?:assistant|agent|bot|chatbot|concierge|helper)\b(?!\s+(?:feature|tool|bug|error|issue|product|setting|option|update|beta|transfer|handoff))/i,
   /\b(?:this\s+(?:chat|conversation|support|assistant|bot|reply|response)|chat|support|replies?|responses?|i\s+am|i'm|we(?:'re|\s+are))\b.{0,28}\b(?:powered\s+by|generated\s+by|answered\s+by)\s+(?:(?:an?|our)\s+)?(?:ai|generative\s+ai|llm|artificial\s+intelligence)\b/i,
   /^(?:powered|generated|answered)\s+by\s+(?:(?:an?|our)\s+)?(?:ai|generative\s+ai|llm|artificial\s+intelligence)\b/i,
   /\b(?:this is|you are interacting with)\s+(?:(?:an?|our)\s+)?(?:ai|virtual|automated)\s+(?:support\s+)?(?:assistant|agent|bot|helper)(?!\s+(?:feature|tool|bug|error|issue|product|setting|option|update|beta|transfer|handoff))\b/i,

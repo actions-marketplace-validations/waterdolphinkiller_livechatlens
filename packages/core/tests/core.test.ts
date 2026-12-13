@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   analyzeConversation,
+  detectHandoffAndHumanSignals,
   detectDisclosureSignals,
   assessAb1609,
   AB1609_SCOPE,
@@ -77,11 +78,27 @@ describe("LiveChatLens Core Engine (v1.0.0-rc1)", () => {
   });
 
   it("ordinary_notices_are_not_ai_disclosures", () => {
-    for (const text of ["Please wait.", "Please check your email", "AI feature unavailable", "我是 Aina"]) {
+    for (const text of [
+      "Please wait.", "Please check your email", "AI feature unavailable", "我是 Aina",
+      "You are chatting with an AI assistant feature developer.",
+    ]) {
       const session = parseTranscriptText("System: " + text);
       assert.equal(session.observedEvents.some(e => e.type === "ai_disclosure_banner"), false, text);
       assert.equal(detectDisclosureSignals(session).evidence.some(e => e.strength === "direct"), false, text);
     }
+  });
+
+  it("distinguishes support agents from bots and live content in connection notices", () => {
+    for (const text of ["Connected to support bot.", "Connected to live chat.", "Connecting to a live stream."]) {
+      const session = parseTranscriptText("System: " + text);
+      const { evidence } = detectHandoffAndHumanSignals(session);
+      assert.equal(evidence.some(e => e.code === "HUMAN_HANDOFF_EVENT_VISIBLE"), false, text);
+    }
+  });
+
+  it("keeps transfers to customer service agents", () => {
+    const session = parseTranscriptText("System: Transferring you to a customer service agent.");
+    assert.ok(session.observedEvents.some(e => e.type === "handoff_started"));
   });
 
   it("links disclosure evidence to its notice, redacts excerpts and keeps transfers separate", () => {
